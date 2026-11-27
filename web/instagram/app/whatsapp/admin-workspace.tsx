@@ -42,7 +42,7 @@ export default function AdminWorkspace({
 
   useEffect(() => {
     setMounted(true);
-    setBusiness({ id: 'biz_titan_watches', name: 'Nina Kurain' });
+    setBusiness({ id: 'biz_titan_watches', name: 'Ishvika' });
   }, []);
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function AdminWorkspace({
           <div style={navStyles.brandGroup}>
             <span style={navStyles.avatar}>NK</span>
             <div>
-              <strong style={navStyles.brandTitle}>Nina Kurain</strong>
+              <strong style={navStyles.brandTitle}>Ishvika</strong>
               <small style={navStyles.brandSub}>Master Control</small>
             </div>
           </div>
@@ -92,7 +92,7 @@ export default function AdminWorkspace({
           <button
             type="button"
             className={isNinaPersonal ? 'active-header-tab' : ''}
-            onClick={() => setBusiness({ id: 'biz_titan_watches', name: 'Nina Kurain' })}
+            onClick={() => setBusiness({ id: 'biz_titan_watches', name: 'Ishvika' })}
             style={{
               ...navStyles.switchBtn,
               background: isNinaPersonal ? '#7354da' : '#ffffff',
@@ -102,7 +102,7 @@ export default function AdminWorkspace({
             }}
           >
             <Sparkles size={14} />
-            <span>Nina's Automation</span>
+            <span>Ishvika's Automation</span>
           </button>
 
           <button

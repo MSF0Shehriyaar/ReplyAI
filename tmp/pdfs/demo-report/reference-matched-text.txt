@@ -1,0 +1,1385 @@
+VIDYAVARDHAKA COLLEGE OF ENGINEERING
+Autonomous Institute, Affiliated to Visvesvaraya Technological
+University, Belagavi
+Open Ended Experiment Report for Generative AI
+On
+"WhatsApp Business Automation"
+Submitted in partial fulfillment for the award of degree of
+Bachelor of Engineering
+In
+Information Science and Engineering
+Submitted by
+MOHAMMED SHEHRIYAAR F (4VV24IS414)
+MOHAMMED ALISHAN (4VV24IS413)
+MOHAMMED MUTEEB AHMED (4VV23IS123)
+Under the Guidance of
+Prof. R Kasturi Rangan
+Faculty Guide
+Department of Computer Science and Engineering
+VVCE, Mysuru
+DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING
+VIDYAVARDHAKA COLLEGE OF ENGINEERING
+MYSURU-570002
+2026-27
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. i
+EVALUATION SHEET
+OPEN ENDED EXPERIMENT
+Subject: Generative AI
+Project: WhatsApp Business Automation
+Faculty: Prof. R Kasturi Rangan
+Faculty Department: Computer Science and Engineering
+Academic Year: 2026-27
+USN
+Student Name
+Presentation
+(5 Marks)
+Report
+(5 Marks)
+Total
+(10 Marks)
+4VV24IS414
+Mohammed
+Shehriyaar F
+4VV24IS413
+Mohammed
+Alishan
+4VV23IS123
+Mohammed
+Muteeb Ahmed
+Remarks
+Faculty Signature
+Date
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. ii
+ABSTRACT
+WhatsApp Business Automation demonstrates a Generative AI assistant for a watch
+business using an editable catalog, a local business workspace and a controlled order
+workflow. The demo uses React, Node.js and local SQLite storage. English inquiries use a
+supervised SmallThinker-21B-A3B-Instruct quantized model through llama.cpp; detected
+Hindi, Hinglish and other scripts use administrator-managed API providers. Current
+product facts, business policies and recent messages ground the generated answers.
+Customers select watches in the catalog, enter a structured delivery address and return to
+WhatsApp with a prepared checkout reference. Only receipt of that reference from the
+matching phone can create an order. Twenty-five automated demo tests passed and the
+client build completed. The tests use controlled external-service substitutes; live
+multilingual accuracy and end-to-end delivery still require separate checks.
+Keywords: Generative AI, grounded generation, WhatsApp automation, multilingual
+routing, local inference, catalog, structured checkout.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. iii
+TABLE OF CONTENTS
+Contents
+Page
+Evaluation Sheet
+i
+Abstract
+ii
+CHAPTER 1 INTRODUCTION
+1
+1.1 Background of the Study
+2
+1.2 Purpose of the Project
+2
+1.3 Objectives
+2
+1.4 Scope of the Project
+3
+1.5 Academic Relevance to Generative AI
+3
+CHAPTER 2 EXISTING SYSTEM
+4
+2.1 Overview of the Existing System
+5
+2.2 Limitations of the Existing Workflow
+5
+2.3 Need for a Structured Application
+5
+2.4 Proposed System
+6
+2.5 Benefits of the Proposed Approach
+6
+CHAPTER 3 SYSTEM ANALYSIS AND DESIGN
+7
+3.1 Problem Statement
+8
+3.2 Functional Requirements
+8
+3.3 Main Actors
+8
+3.4 Software Requirements
+9
+3.5 Nonfunctional Requirements
+9
+3.6 Development Constraints
+9
+3.7 Application Architecture
+10
+3.8 Collection Design
+11
+3.9 Embedding and Referencing
+11
+3.10 Document Relationship Model
+12
+3.11 Hardware Requirements
+13
+CHAPTER 4 SYSTEM DEVELOPMENT
+14
+4.1 Overview of Development
+15
+4.2 Applying the Document Model
+15
+4.3 CRUD Operations
+15
+4.4 Ticket Lifecycle and Draft Recovery
+16
+4.5 Schema Validation
+17
+4.6 Indexing Strategy
+17
+4.7 Controlled Updates
+17
+4.8 AI Usage Aggregation
+18
+4.9 Worked Example
+18
+4.10 Owner and Customer Interfaces
+19
+4.11 Responsive Desktop Layout
+19
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. iv
+TABLE OF CONTENTS CONTINUED
+Contents
+Page
+4.12 Payment State and Data Exposure
+19
+4.13 Technologies Used
+20
+4.14 Project Directory Structure
+20
+4.15 Accessibility and Usability
+21
+4.16 Development Challenges and Resolutions
+21
+CHAPTER 5 TESTING AND VALIDATION
+22
+5.1 Introduction to Testing
+23
+5.2 Executed Interface Checks
+23
+5.3 Database Verification Plan
+24
+5.4 Recording Database Results
+24
+5.5 Boundary Conditions
+25
+5.6 Mixed Language Types
+25
+5.7 Access and Display Checks
+25
+5.8 Scope of the Reported Tests
+25
+5.9 Testing Methodology
+26
+5.10 Acceptance Criteria
+26
+5.11 Validation and User Feedback
+26
+CHAPTER 6 RESULTS AND DISCUSSION
+27
+6.1 Summary of Outputs
+28
+6.2 Catalog and Processing Counts
+28
+6.3 Desktop Presentation
+28
+6.4 Generative AI Design Outcomes
+29
+6.5 Limitations
+29
+6.6 Discussion
+29
+CHAPTER 7 CODE SNIPPETS
+30
+7.1 Local Model and Database Connection
+31
+7.2 Order Document
+32
+7.3 Schema Validation
+33
+7.4 CRUD Query Examples
+34
+7.5 Indexes and Controlled Completion
+35
+7.6 AI Context Selection Pipeline
+36
+7.7 Desktop Interface Styling
+37
+CHAPTER 8 SNAPSHOTS
+38
+CONCLUSION
+43
+FUTURE ENHANCEMENTS
+45
+BIBLIOGRAPHY
+47
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 1
+CHAPTER 1
+INTRODUCTION
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 2
+CHAPTER 1
+INTRODUCTION
+1.1 Background of the Study
+A WhatsApp business receives questions about products, prices, availability and delivery.
+When these details are answered from memory or copied messages, changes can be
+missed and customers may receive inconsistent information. A natural-language assistant
+can help, provided that it uses current business facts and leaves important order decisions
+to validated software.
+WhatsApp Business Automation connects a local operator workspace, an editable watch
+catalog and a messaging worker. The demonstration business is Titan Watches, with fifty
+fictional luxury-inspired products. The project is presented for Generative AI, focusing on
+pretrained inference, contextual grounding, language routing and controlled actions.
+1.2 Purpose of the Project
+The purpose is to connect product inquiries with a clear catalog-to-chat order flow. The
+assistant explains supplied facts, while structured checkout collects the address and the
+service verifies the final confirmation. Business data and customer records remain in the
+local SQLite database.
+1.3 Objectives
+- Answer product questions using current catalog facts and recent conversation context.
+- Support local English generation and shared-provider Hindi/Hinglish replies.
+- Collect delivery details simply and accept each valid order only once.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 3
+1.4 Scope of the Project
+The system is a local demonstration of the WhatsApp business experience. The operator
+edits products, categories, profile details, automation and approval settings. Customers
+browse the catalog, ask questions, select items and complete a structured address form. A
+WhatsApp number must be connected for live message receipt and delivery.
+The model is pretrained SmallThinker-21B-A3B-Instruct, served in quantized form. This
+project integrates inference and application controls; it does not train a new model.
+English stays on the local route, while detected Hindi, Hinglish and other scripts use
+configured server-side API providers. These external features require internet access.
+The seed catalog, watch artwork and specifications are fictional and do not represent
+official Titan inventory. A local catalog link is intended for this PC demonstration. Public
+customer access requires a reachable HTTPS origin. Private Instagram automation and
+production tenant administration are outside this report.
+1.5 Academic Relevance to Generative AI
+- Prompt design supplies business rules, factual boundaries and response guidance.
+- Retrieval selects relevant current product facts before generation.
+- Language routing combines a local model with managed API providers.
+- Persistent queues and approval controls separate generation from delivery.
+- Testing distinguishes workflow correctness from open-ended answer quality.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 4
+CHAPTER 2
+EXISTING SYSTEM
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 5
+CHAPTER 2
+EXISTING SYSTEM
+2.1 Overview of the Existing System
+In a typical manual business workflow, the owner reads each WhatsApp message,
+searches the catalog, quotes a price and asks for an address. Product questions and order
+details may be spread across several messages. Staff need to remember which information
+has been confirmed and whether an order has already been recorded.
+Fixed-reply automation can answer greetings but struggles with product comparisons,
+informal language and changing specifications. A fluent model answer can also be
+misleading if the application does not supply current facts. This comparison describes the
+design problem; it is not a survey of external businesses.
+2.2 Limitations of the Existing Workflow
+- Copied replies can contain old prices or availability.
+- Delivery details can be incomplete or separated across messages.
+- Retries and informal acknowledgements can cause duplicate or ambiguous orders.
+- Failures and pending approvals may be difficult to trace.
+2.3 Need for a Structured Application
+A shared catalog and checkout record give the customer and operator a common
+reference. The application can supply product facts to the assistant, collect required fields
+once and accept an order only after a verified incoming confirmation. Persistent jobs make
+unfinished work visible instead of silently losing it.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 6
+2.4 Proposed System
+The proposed system separates customer browsing from operator management. The
+customer asks about watches, selects products and reviews delivery details. The operator
+manages the business and automation. The local service supplies current facts, generates
+replies through the appropriate language route and controls checkout acceptance.
+ Table 2.1 Existing and proposed workflow
+Task
+Existing practice
+Proposed behaviour
+Explain products
+Copied replies or memory
+Grounded AI response from current catalog
+Record a
+selection
+Unstructured chat request
+Validated catalog bag and pending checkout
+Collect address
+Repeated chat questions
+Simple structured form and optional pin
+Confirm an order
+Interpret an
+acknowledgement
+Exact reference from matching phone
+Handle failures
+Manual follow-up
+Persistent queue, visible error and review
+Track activity
+Separate notes
+Threads, events and AI usage records
+2.5 Benefits of the Proposed Approach
+The assistant can explain supplied product facts naturally while the application preserves
+prices and state. The owner can inspect queued work and approval drafts. Address data is
+collected consistently, and repeated confirmations return the same order. These benefits
+depend on validation, persistence and reliable external-service configuration as well as
+interface design.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 7
+CHAPTER 3
+SYSTEM ANALYSIS AND DESIGN
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 8
+CHAPTER 3
+SYSTEM ANALYSIS AND DESIGN
+3.1 Problem Statement
+The application must answer product questions without inventing business facts and
+preserve an unambiguous record of selected items, delivery details and customer
+confirmation. It must distinguish a generated answer from an accepted order, a confirmed
+order from a payment and a supplied coordinate from a verified address.
+3.2 Functional Requirements
+- Allow the operator to edit products, prices, categories and availability.
+- Use live business facts and recent history when generating replies.
+- Route English locally and recognized Hindi/Hinglish to shared APIs.
+- Support rules, delays, approval drafts, pause and human takeover.
+- Collect structured address details and optional confirmed coordinates.
+- Accept the correct sender's checkout reference once, with current prices.
+- Preserve conversations, queued work, events and usage locally.
+3.3 Main Actors
+The business operator manages the local workspace. The customer uses WhatsApp and
+the public catalog. The application service validates requests, the model/provider adapter
+generates text, and the linked messaging worker receives and sends messages. Provider
+credentials belong in server configuration and never in a customer-facing response.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 9
+3.4 Software Requirements
+ Table 3.1 Technology responsibilities
+Component
+Role in the project
+React and TypeScript
+Shared business dashboard and customer catalog
+Node.js and Vite
+Local HTTP service and client build
+SQLite / node:sqlite
+Persistent local records and transactions
+SmallThinker / llama.cpp
+Pretrained local English inference
+Managed AI providers
+Server-side Hindi/Hinglish generation
+Zod and a modern browser
+Request contracts, forms and optional geolocation
+3.5 Nonfunctional Requirements
+Failed work should remain recoverable. Conversation order should be preserved while
+different generation routes progress independently. The interface should use readable
+mobile controls and truthful loading states. The server should reject malformed input,
+protect private workspace data and keep credentials out of browser responses.
+3.6 Development Constraints
+The target laptop has limited GPU memory, so local inference uses partial offload and can
+be slow. Language routing is heuristic and retrieval uses keywords. External messaging
+and APIs depend on connectivity. Available screenshots are archived shared-component
+captures; fresh catalog and checkout capture is unavailable in the current session.
+Automated tests isolate external services rather than proving live delivery.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 10
+3.7 Application Architecture
+The design separates customer catalog, operator workspace, application service,
+generation routes, messaging worker and SQLite storage. The service validates requests
+and supplies current data to permitted clients. The model explains facts; order acceptance
+remains a server-side operation.
+Customer Catalog
+Products, bag, address and review
+Owner Workspace
+Catalog, automation, approvals and status
+Application Service
+Session checks, validation, quotes and controlled updates
+AI Routing
+Local English model or shared provider
+WhatsApp Worker
+Receive, queue, deliver and confirm
+Local SQLite
+Catalog, settings, threads, jobs, checkouts, orders and events
+ Fig 3.1 Application architecture
+The local model binds to loopback and uses a fresh private runtime key. Shared API
+providers receive relevant prompt context remotely. WhatsApp transports messages
+outside the PC. The optional map loads external tiles after a user action. Local database
+storage does not mean that every feature is offline.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 11
+3.8 Collection Design
+The application groups business records into logical collections represented by SQLite
+tables. JSON text payloads store flexible records, while explicit keys and state fields
+support lookups and consistency. SQLite is the actual local database; the demo does not
+depend on MongoDB.
+ Table 3.2 Local application collections
+Collection / table
+Purpose
+Important fields
+products; settings
+Catalog and business
+configuration
+id, payload
+threads; customers
+Conversation and customer
+records
+id / phone, payload
+jobs
+Generation and delivery queue
+thread_id, status, attempts,
+available_at
+checkouts
+Pending quote and confirmation
+reference, request_key, status, order_id
+orders
+Accepted order snapshots
+id, payload
+events; ai_usage
+Activity and provider usage
+id, provider, at, latency, tokens
+rule_usage;
+local_sessions
+Rule limits and operator
+sessions
+job_id; token_hash, expires_at
+3.9 Embedding and Referencing
+An order embeds its accepted item snapshots and delivery details. Product IDs refer to
+current catalog records during quoting, while an accepted order retains its own item
+values. A pending checkout references the order created from it. Jobs reference their
+conversation thread. These are application relationships; not every link is a declared SQL
+foreign key.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 12
+3.10 Document Relationship Model
+products
+Current names, prices and availability
+settings
+Business facts and automation configuration
+threads / customers
+Customer identity and conversation history
+jobs
+Queued generation and delivery work
+checkouts
+Validated pending selection and reference
+orders
+Accepted item and address snapshot
+events / ai_usage
+Activity, provider calls and usage
+ Fig 3.2 Document relationship model
+ Table 3.3 Main application relationships
+Relationship
+Reason
+Product to checkout item
+Quote using current price and availability.
+Thread to queued job
+Keep messages sequential within a conversation.
+Checkout to order
+Accept one verified confirmation without duplicate
+orders.
+Session token to local operator
+Protect workspace reads and mutations.
+The pending checkout contains a unique browser request key and an opaque reference.
+The request key handles an unchanged retry; the reference identifies the final inbound
+message. These identifiers have different purposes and are not interchangeable.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 13
+3.11 Hardware Requirements
+The following values describe the user-supplied demonstration laptop and its intended
+use. They are not newly measured minimum requirements or a throughput benchmark. A
+modern browser displays the shared customer and operator interfaces.
+ Table 3.4 Hardware and operating environment
+Resource
+Project requirement / target
+Processor
+Intel Core i7, 11th generation; default local inference uses six threads.
+System memory
+16 GB RAM; must also accommodate the operating system and
+application.
+Graphics
+RTX 3050 with 4 GB VRAM; partial model offload rather than full
+model residence.
+Storage
+Approximately 12.23 GB of quantized weights, runtime files and local
+records.
+Network
+Required for initial downloads, WhatsApp and managed-provider
+replies.
+Customer display
+A narrow mobile screen or desktop browser for the catalog.
+Location capability
+Optional device geolocation or manual pin placement; typed address
+remains available.
+The local checkpoint has approximately 21B total parameters and about 3B active
+parameters per token. Reduced active computation does not reduce the full weight file to
+GPU capacity. The demo uses native llama.cpp memory mapping and CPU/GPU
+resources, not the research model's specialist inference engine [1-3].
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 14
+CHAPTER 4
+SYSTEM DEVELOPMENT
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 15
+CHAPTER 4
+SYSTEM DEVELOPMENT
+4.1 Overview of Development
+Development follows a shared business record: edit the catalog, receive an inquiry, select
+relevant facts, generate or review a reply, collect checkout details and accept a matching
+confirmation. The demo imports the actual shared business dashboard and storefront. Its
+local adapter supplies SQLite persistence and demo API routes.
+4.2 Applying the Document Model
+Catalog items, profile settings and conversations are stored as JSON application records.
+A quote captures selected products and validated delivery details. Confirmation rechecks
+the current catalog before creating an order snapshot. This keeps a later price edit from
+silently changing an already accepted order.
+The model context is assembled from current records rather than copied into static
+response templates. The prompt includes selected product details, business policies and
+recent turns. Missing specifications should lead to clarification, not a claim inferred from
+a product name.
+4.3 CRUD Operations
+- Create products, pending checkouts, messages, jobs and accepted orders.
+- Read permitted catalog data, workspace state and conversation context.
+- Update categories, profile facts, automation settings and controlled job states.
+- Delete expired pending checkouts or authorized test customer data while preserving
+business data.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 16
+4.4 Ticket Lifecycle and Draft Recovery
+The customer first prepares a bag and address draft. Review precedes a pending checkout.
+The browser then opens a prepared WhatsApp confirmation; only the received matching
+reference can accept an order. Opening the link alone does not send the message or create
+an order.
+Draft
+Choose watches and enter delivery details
+Review
+Check quantities, current prices and consent
+Pending Chat
+Save an opaque reference with a 24-hour lifetime
+Received Confirmation
+Match sender, expiry, price and availability
+Confirmed Order
+One record; payment pending; address needs review
+ Fig 4.1 Checkout ticket lifecycle
+An unchanged request retry returns the same checkout. A changed payload with the same
+request key is rejected. Unfinished generation jobs remain persisted; restart recovery
+distinguishes unsent work from ambiguous delivery. English jobs wait during model setup
+without exhausting their retry budget.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 17
+4.5 Schema Validation
+Zod contracts require valid product IDs, positive integer quantities, a UUID request key,
+structured address fields and explicit consent. The address supports India and a six-digit
+PIN code. Device coordinates require accuracy data, while a manual pin cannot claim
+device accuracy. An attached pin must be confirmed.
+The service loads current products and calculates prices. A browser-supplied number is
+not authoritative merely because it has a valid numeric type. Phone normalization and
+matching bind acceptance to the checkout customer.
+4.6 Indexing Strategy
+Primary keys identify products, threads, orders and checkout references. The checkout
+request_key is unique, supporting retry deduplication. Local sessions use a token hash key
+and expiry. Further performance indexes should be introduced after inspecting actual
+query plans and data volumes rather than being claimed as already measured
+optimizations.
+4.7 Controlled Updates
+Confirmation runs inside BEGIN IMMEDIATE. The service checks the reference, sender,
+expiry, published catalog and current quote before inserting one order and updating the
+checkout. A repeated valid confirmation returns the existing order. Exceptions roll back
+the transaction. Payment and address verification remain separate states.
+Generated text cannot perform this transition. Pause, takeover and approval affect
+message automation, while verified confirmation follows its own controlled processing
+path.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 18
+4.8 AI Usage Aggregation
+Provider usage records contain provider, time, latency and token values returned by
+successful calls. Operators can inspect this activity separately from message and order
+counts. Model readiness, first successful reply and a configured provider are different
+states and should not be merged into one misleading success indicator.
+- Record generation route and usage after an actual successful reply.
+- Keep local inference and shared-provider status separate.
+- Preserve conversation order while independent lanes process different customers.
+- Treat queued, approved, delivered and unknown-delivery work distinctly.
+4.9 Worked Example
+ Table 4.1 Demonstration checkout quantities
+Selected watch
+Quantity
+Price (INR)
+Line total
+Heritage Classic
+1
+4,500
+4,500
+Regent Classic
+1
+5,875
+5,875
+Total
+2
+10,375
+These values are calculated from the unchanged seed fixture, not real sales. The customer
+enters synthetic address details, saves a checkout and sends the prepared reference from
+the matching WhatsApp number. The expected result is one order for INR 10,375, with
+payment pending and address verification still required.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 19
+4.10 Owner and Customer Interfaces
+The local owner workspace manages business details, products, automation, queues and
+the linked device. Operator entry is a trusted same-machine demonstration session, not
+public business registration. The public customer catalog displays only catalog
+information and provides product inquiry, bag, address and review actions.
+4.11 Responsive Desktop Layout
+The shared interface uses mobile-oriented forms and responsive layouts for wider screens.
+Short labels, large inputs and visible primary actions support narrow devices. Desktop
+layouts give the catalog and management controls more room without changing checkout
+rules. The available desktop and mobile connection captures are shown in Chapter 8.
+The address form has two main groups: "Your name and phone" and "Your address."
+Optional landmark, alternate number and instructions remain secondary. A typed address
+can be used without map permission. A selected pin must be confirmed again when
+relevant address details change.
+4.12 Payment State and Data Exposure
+A confirmed checkout is not proof of payment, shipping or verified delivery details. New
+demo orders remain payment-pending and the supplied address needs review. The redirect
+carries only an opaque checkout reference rather than the complete address. Provider keys
+remain server-side, and private data files are blocked from static delivery.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 20
+4.13 Technologies Used
+ Table 4.2 Technology selection and evidence
+Technology
+Use in this project
+React 19.2.6 / TypeScript 5.9.3
+Shared business and customer interfaces.
+Node.js / Vite 8.3.5
+Local service, background work and client bundle.
+SQLite / JSON payloads
+Catalog, settings, customers, jobs and orders.
+SmallThinker / llama.cpp
+Quantized local English generation.
+Administrator-managed APIs
+Hindi/Hinglish and other detected scripts.
+Zod / browser geolocation
+Input contracts and optional location measurement.
+4.14 Project Directory Structure
+ Table 4.3 Main project directories
+Location
+Responsibility
+demo/server.mjs; local-server.mjs
+Entry point, HTTP policy and API routes.
+demo/data-store.mjs; seed.mjs
+Local schema, business fixture and transactions.
+demo/automation.mjs; hybrid-ai.mjs
+Queues, rules, routing and grounded prompts.
+demo/local-model.mjs
+Native model preparation and supervision.
+demo/src/BusinessApp.tsx
+Adapter for shared dashboard and storefront.
+web/whatsapp/app/catalog/
+Shared catalog and address/location components.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 21
+4.15 Accessibility and Usability
+The address form uses everyday labels and examples. The main fields collect name,
+WhatsApp number, house/building, road, area, PIN, city and state. Optional fields are
+secondary. Buttons describe the next action, such as "Find where I am," "Yes, deliver
+here" and "Check my order."
+The location watcher keeps the best fresh position and stops when the 25-metre target is
+reached or after 25 seconds. This target is not a guaranteed accuracy. Manual placement
+does not claim GPS precision. A supplied coordinate still does not verify the postal
+address [8]. Keyboard, focus, zoom and screen-reader behavior require explicit
+accessibility checks.
+4.16 Development Challenges and Resolutions
+ Table 4.4 Challenges, responses and remaining work
+Challenge
+Response
+Remaining work
+Model exceeds GPU
+memory
+Partial CPU/GPU offload and visible
+loading state.
+Measure realistic latency and
+memory pressure.
+Mixed language
+Heuristic route with recent-message
+context.
+Evaluate transliteration and
+ambiguous names.
+Stale facts / duplicate
+orders
+Live quotes, request keys and
+transactional acceptance.
+Continue real transport failure
+testing.
+Incomplete delivery
+details
+Simple form and optional confirmed
+pin.
+Human review and real-world
+address validation.
+External-service
+uncertainty
+Persistent queues, approvals and held
+ambiguous sends.
+Complete live synthetic end-to-end
+checks.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 22
+CHAPTER 5
+TESTING AND VALIDATION
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 23
+CHAPTER 5
+TESTING AND VALIDATION
+5.1 Introduction to Testing
+Testing checks that current facts, customer identity and order state remain consistent
+while AI and external transport can fail. During preparation, the demo suite completed
+with 25 passed, 0 failed and 0 skipped tests. The client build completed with shared "use
+client" directive warnings. External services are controlled substitutes where needed, so
+these results do not establish live multilingual accuracy.
+5.2 Executed Interface Checks
+ Table 5.1 Interface/API verification evidence
+ID
+Test case
+Recorded result
+UI1
+Public versus workspace access
+HTTP test rejects unauthenticated workspace access.
+UI2
+Unsafe files and confirmation route
+Private file paths and browser acceptance are
+blocked.
+UI3
+Catalog-to-checkout contract
+Tests use current prices, sender binding and
+repeat-safe acceptance.
+UI4
+Confirmed delivery pin
+Coordinates and exact direction links survive the test
+checkout.
+UI5
+Client bundle
+Build completed; browser interaction capture
+remains pending.
+UI1-UI4 are automated interface-contract checks, not a new manual browser walkthrough.
+Existing desktop and mobile screenshots document the shared connection component in a
+disconnected state. No fresh catalog, payment or successful linked-device image is
+inferred from them.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 24
+5.3 Database Verification Plan
+Automated checks exercise local storage and checkout in isolated test records. A fuller
+deployment check should also restart the actual local demo, inspect persisted records and
+restore a backup into a separate test location. None of these checks requires deleting the
+real business catalog.
+ Table 5.2 Required persistence validation
+Scenario
+Evidence required
+Save and restart
+Catalog edits, queued messages and orders remain available.
+Malformed checkout
+Missing or invalid required fields are rejected before mutation.
+Repeated request
+Same key and payload recover one checkout; changed payload
+fails.
+Concurrent confirmation
+One accepted order for a valid reference.
+Changed price / unavailable
+item
+Stale acceptance is rejected against the current catalog.
+Backup and restore
+Separate restored database preserves expected record
+relationships.
+5.4 Recording Database Results
+Record the input, expected state, actual rows, timestamps and error result for each case.
+Distinguish isolated automated fixtures from the actual local database. The passing tests
+support the assertions they exercise; they do not substitute for an observed restore or a
+measured concurrent-load study.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 25
+5.5 Boundary Conditions
+Checkout needs at least one item, positive integer quantities, valid product identifiers,
+consent and complete required address fields. The server rejects invalid phone values,
+unknown references, wrong senders and expired quotes. A manually placed pin cannot
+claim device accuracy. A changed current price prevents stale acceptance.
+5.6 Mixed Language Types
+English uses local inference. Non-Latin scripts and recognized romanized Hindi use
+shared APIs. Short acknowledgements can follow a recent customer language, while a
+clear English question can switch back. Automated routing checks cover these rules;
+informal mixed-language messages can still be misclassified.
+5.7 Access and Display Checks
+Public catalog readers cannot read operator workspace records. The HTTP checks cover
+content policy, protected files and rejected browser confirmation. Local inference receives
+a bounded runtime environment without administrator provider credentials. Archived
+connection screenshots contain no live customer records or private administrator address.
+5.8 Scope of the Reported Tests
+The evidence includes 25 automated checks and a successful client build. No new live
+WhatsApp inquiry-to-order session, human language-quality score, device-location
+accuracy measurement or production penetration test was performed for this report.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 26
+5.9 Testing Methodology
+The suite uses deterministic fixtures and substitute generation/transport boundaries. It
+checks rules, delayed work, approvals, current context, replay handling, verified
+acceptance and local-model supervision. This isolates application invariants without
+relying on a successful network call or consuming a real customer order.
+ Table 5.3 Method and verification scope
+Method
+Application
+Functional assertions
+Follow controlled inquiry, checkout and acceptance paths.
+State comparison
+Inspect queued work, quote values and accepted order state.
+Failure injection
+Exercise provider errors, stale prices and ambiguous delivery.
+Runtime checks
+Verify bounded process arguments, hash/resume logic and production
+refusal.
+Manual acceptance plan
+Observe real English/Hindi replies, mobile form use and live handoff.
+5.10 Acceptance Criteria
+A valid inquiry should use current facts, failures should remain visible and each valid
+reference should create one order. Payment stays pending and supplied locations stay
+unverified. The live demonstration should confirm both language routes and the
+catalog-to-chat handoff.
+5.11 Validation and User Feedback
+The user prioritized simple address entry, mobile usability and transparent operator
+controls. These requirements informed the implementation. A formal usability study with
+independent participants has not been conducted; future feedback should record
+completion errors, clarity and response quality.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 27
+CHAPTER 6
+RESULTS AND DISCUSSION
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 28
+CHAPTER 6
+RESULTS AND DISCUSSION
+6.1 Summary of Outputs
+The demo integrates a shared business dashboard and storefront with local storage,
+supervised English inference and shared-provider language routing. Catalog questions
+receive current context. Checkout creates a pending reference, and controlled acceptance
+checks the matching sender, expiry, price and availability.
+The automated suite passed 25 tests and the client bundle built successfully. These outputs
+establish tested workflow behavior under controlled conditions. They do not represent
+measured real sales or a new live-message success rate.
+6.2 Catalog and Processing Counts
+ Table 6.1 Catalog and verification counts
+Indicator
+Recorded fixture / test value
+Seed products
+50 fictional watches
+Editable seed categories
+5 categories, 10 products each
+Available / unavailable flags
+49 available; 1 unavailable
+Seed price range
+INR 4,500 to INR 33,675
+Automated demo checks
+25 passed; 0 failed; 0 skipped
+6.3 Desktop Presentation
+Desktop and mobile connection images show the shared component used by the demo.
+The desktop screen groups connection status and setup controls, while the mobile view
+retains a prominent primary action. Chapter 8 identifies each archived capture and detail
+crop. Fresh product and checkout states remain pending browser capture.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 29
+6.4 Generative AI Design Outcomes
+The application demonstrates live-context generation rather than a fixed set of canned
+answers. Four keyword-ranked products receive detailed context, and a complete product
+index is included when it fits the local prompt budget. Recent turns and policy fields
+support continuity. The tokenizer can remove older context or the optional index when the
+context window would be exceeded.
+The configured local generation uses temperature 0.25, top_p 0.9 and up to 320 output
+tokens. These are implementation settings, not proof of factual accuracy. The server
+detects incomplete local outputs and retains failed messages for retry. Generated replies
+cannot authorize order, payment or address state.
+6.5 Limitations
+Keyword retrieval and heuristic language routing can miss paraphrases or mixed-language
+intent. The roughly 12.23 GB model file exceeds GPU memory and requires CPU/RAM
+support. No new latency benchmark or broad answer-quality study was executed. Shared
+APIs, linked messaging and optional maps depend on external services. SQLite customer
+records are local but not demonstrated to be encrypted at rest.
+6.6 Discussion
+The main design lesson is to separate fluent assistance from authoritative actions. Current
+facts improve relevance; explicit schemas and state transitions preserve order meaning.
+Reliable deployment also needs measured language quality, service monitoring, backup
+checks and truthful reporting of what has actually been tested.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 30
+CHAPTER 7
+CODE SNIPPETS
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 31
+CHAPTER 7
+CODE SNIPPETS
+7.1 Local Model and Database Connection
+The following excerpts are taken from the local demo source and reformatted for the
+report column. SQLite runs locally, while the native model process receives bounded
+settings and a fresh runtime key. No administrator provider key appears in the browser or
+model arguments.
+ Listing 7.1 Database import and native model arguments
+import { DatabaseSync } from 'node:sqlite';
+export const localModelName='SmallThinker-21B-A3B-Instruct';
+export function runtimeArguments({model,port,keyFile,settings}){
+  return [
+    '--model',model,'--alias',localModelName,
+    '--host','127.0.0.1','--port',String(port),
+    '--api-key-file',keyFile,
+    '--ctx-size',String(settings.context),'--parallel','1',
+    '--n-gpu-layers',String(settings.gpuLayers),
+    '--threads',String(settings.threads),
+    '--batch-size','128','--ubatch-size','64',
+    '--cache-ram','0','--no-webui','--no-slots'
+  ];
+}
+The default configuration uses a 4,096-token context, twelve offloaded layers and six
+threads. Startup verifies artifacts and supervises the native process. Readiness and the first
+successful reply are tracked separately. A 4 GB GPU is used for partial offload; it does not
+hold all model weights.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 32
+7.2 Order Document
+This illustrative record represents the two-watch worked example. The shape follows the
+accepted-order fields in the demo. Its identifiers, customer and time are synthetic; it is not
+an observed sale or an actual database row.
+ Listing 7.2 Illustrative order document for the worked example
+const order = {
+  id: 'ORD-EXAMPLE', reference: 'CK-EXAMPLE',
+  customerName: 'Demo Customer',
+  customerPhone: '919876543210',
+  items: [
+    { productId: 'titan-demo-01',
+      productName: 'Heritage Classic',
+      quantity: 1, unitPrice: 4500, amount: 4500 },
+    { productId: 'titan-demo-02',
+      productName: 'Regent Classic',
+      quantity: 1, unitPrice: 5875, amount: 5875 }
+  ],
+  quantity: 2, subtotal: 10375, amount: 10375,
+  currency: 'INR', orderStatus: 'confirmed',
+  paymentMode: 'Pending', paymentStatus: 'pending',
+  deliveryLocation: {
+    source: 'customer', verified: false,
+    needsReview: true, confidence: 'low'
+  }
+};
+An actual accepted record also includes service-generated identifiers, thread association,
+timestamps and complete delivery data. Accepted product snapshots retain their meaning
+after later catalog edits. Confirmation alone does not verify payment or the postal address.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 33
+7.3 Schema Validation
+The actual shared contract validates checkout items, request identity, consent and address
+fields. The excerpt below reformats the checkout definition and selected pin restrictions.
+The full schema additionally validates every required address value.
+ Listing 7.3 Reformatted shared checkout and pin validation
+export const catalogCheckoutSchema=z.object({
+  slug:z.string().min(3).max(64),
+  requestKey:z.string().uuid(),
+  items:z.array(z.object({
+    productId:z.string().min(1).max(160),
+    quantity:z.number().int().min(1).max(500)
+  }).strict()).min(1).max(100),
+  address:deliveryAddressSchema,
+  consent:z.literal(true)
+}).strict();
+if(pin.source==='manual'&&pin.accuracy!==undefined)
+  ctx.addIssue({code:'custom',message:
+    'A manually placed pin cannot claim device accuracy.'});
+if(pin.source!=='manual'&&pin.accuracy===undefined)
+  ctx.addIssue({code:'custom',message:
+    'Device location accuracy is required.'});
+Input validity is separate from business authorization. After schema parsing, the service
+loads current products and prices. A valid pin still needs customer confirmation and
+remains a supplied delivery point rather than a verified address.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 34
+7.4 CRUD Query Examples
+These parameterized SQLite examples describe the same local record operations used by
+the demo. They are illustrative service-side query forms, not new execution logs. Test
+deletion belongs in an isolated database; private tables must not be exposed as unrestricted
+browser APIs.
+ Listing 7.4 Parameterized local CRUD query examples
+// Create an illustrative product record.
+db.prepare('INSERT INTO products(id,payload) VALUES (?,?)')
+  .run(product.id,JSON.stringify(product));
+// Read current product records for a permitted operation.
+const rows=db.prepare('SELECT id,payload FROM products').all();
+const products=rows.map(row=>JSON.parse(row.payload));
+// Update a validated business record.
+db.prepare('UPDATE products SET payload=? WHERE id=?')
+  .run(JSON.stringify(updatedProduct),updatedProduct.id);
+// Delete only an unused test product in an isolated fixture.
+db.prepare('DELETE FROM products WHERE id=?')
+  .run('unused-test-product');
+Workspace mutations require an operator session. Public catalog responses use a
+permitted catalog projection rather than returning private settings, customer records or
+provider credentials. Accepted orders should preserve history; they are not deleted merely
+because a customer changes the current bag.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 35
+7.5 Indexes and Controlled Completion
+ Listing 7.5 Checkout constraints and acceptance boundary
+CREATE TABLE IF NOT EXISTS checkouts(
+  reference TEXT PRIMARY KEY,
+  request_key TEXT UNIQUE,
+  payload TEXT NOT NULL,
+  status TEXT NOT NULL,
+  order_id TEXT
+);
+// Beginning of confirmDemoCheckout; reformatted excerpt.
+db.exec('BEGIN IMMEDIATE');
+try {
+  const row=db.prepare(
+    'SELECT * FROM checkouts WHERE reference=?').get(reference);
+  if(!row)throw new Error(
+    'This checkout does not exist or has expired.');
+  const c=JSON.parse(row.payload);
+  if(normalizeCustomerPhone(c.input.address.phone)!==senderPhone)
+    throw new Error('Send from the checkout WhatsApp number.');
+  // Full routine checks expiry, quote and repeated acceptance,
+  // inserts one order, updates checkout and commits or rolls back.
+The SQL schema is an actual source excerpt. The transaction opening is shortened for
+readability and is not a complete routine. The complete implementation handles repeated
+acceptance, expiry, publication, stock, current prices, commit and rollback. Its behavior is
+covered by controlled checkout tests.
+The unique request key supports unchanged browser retries. Sender matching and
+transactional acceptance prevent a second order for a repeated valid confirmation. No
+generated message can replace this service operation.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 36
+7.6 AI Context Selection Pipeline
+This source excerpt ranks current products against query terms. The query incorporates
+the current message and recent incoming turns. Higher-weight ID/name matches take
+precedence over weaker matches in category, description and feature text.
+ Listing 7.6 Reformatted live-product context selection
+const ranked=products.map((product,index)=>{
+  const name=(product.id+' '+product.name).toLowerCase();
+  const facts=(product.category+' '+product.description+' '+
+    product.features?.join(' ')).toLowerCase();
+  const score=query.reduce((n,term)=>n+
+    (name.includes(term)?8:facts.includes(term)?1:0),0);
+  return {product,index,score};
+}).sort((a,b)=>b.score-a.score||a.index-b.index);
+const selected=ranked.slice(0,4).map(({product})=>({
+  ...product,
+  description:String(product.description||'').slice(0,500),
+  features:(product.features||[]).slice(0,8)
+}));
+The prompt also contains business policy fields, recent turns and a complete
+product-name index where the local context budget permits. The local tokenizer measures
+the assembled prompt and removes optional older context before generation when
+necessary.
+This is keyword-ranked retrieval grounding, not vector similarity search or a trained
+recommendation model. A semantic retrieval layer could improve paraphrase handling,
+but would require its own evaluation against the saved catalog.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 37
+7.7 Desktop Interface Styling
+The excerpt below is from the applied demo stylesheet, reformatted for the report. It starts
+with a single-column AI status area and expands to two columns on wider screens. Shared
+catalog and dashboard styles provide the rest of the business interface.
+ Listing 7.7 Excerpt from the applied responsive CSS
+.demo-ai-status {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  padding:16px;
+  background:#f2f5f1;
+  border-bottom:1px solid #d7e0d6;
+  color:#29453a;
+  font:12px/1.6 system-ui,sans-serif;
+}
+.demo-ai-status>div {
+  display:grid;
+  gap:4px;
+  min-width:0;
+}
+@media(min-width:700px) {
+  .demo-ai-status {
+    grid-template-columns:1fr 1fr;
+    padding:16px 22px;
+  }
+}
+The layout keeps English-model readiness and shared-provider readiness visible as
+separate information. Styling does not replace authentication, schema validation or model
+evaluation. The screenshots in the next chapter show only the archived states actually
+available.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 38
+CHAPTER 8
+SNAPSHOTS
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 39
+CHAPTER 8
+SNAPSHOTS
+ Fig 8.1 Desktop business connection screen - archived capture
+ Fig 8.2 Connection status and refresh - detail of Fig 8.1
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 40
+ Fig 8.3 Business setup and automation cards - detail of Fig 8.1
+ Fig 8.4 Device-link action - detail of Fig 8.1
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 41
+ Fig 8.5 Mobile business connection screen - archived capture
+The mobile capture shows the shared business connection component in a disconnected
+state. Connection status, setup information and the primary link-device action remain
+visible in a narrow layout. The local demo imports this same BusinessDashboard
+component.
+Figures 8.1 and 8.5 are existing authentic app captures. Figures 8.2-8.4 are clearly labelled
+detail crops of Figure 8.1. They are not separate completed checkout stages or generated
+interface mockups.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 42
+ Fig 8.6 Current available business-access view - archived capture
+The available business-access view explains how to connect the number used by
+customers. It does not show a completed connection, a live AI response or an accepted
+order. No account credentials or customer data were entered for this report capture.
+Fresh Titan catalog, bag, address, review and WhatsApp confirmation images could not
+be captured because browser access is unavailable. Existing shared-interface images are
+retained here with their actual provenance rather than presenting invented successful
+states. The synthetic catalog values are not real sales or proof of live transport.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 43
+CONCLUSION
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 44
+CONCLUSION
+WhatsApp Business Automation provides a practical Generative AI application in which
+product explanation, catalog selection and order acceptance share current business
+records. The local demo uses a fictional fifty-watch catalog and reuses the business
+dashboard and storefront rather than maintaining a static display-only replica.
+The language layer combines pretrained local English inference with
+administrator-managed providers for detected Hindi, Hinglish and other scripts. Current
+product facts, policy information and recent conversation turns ground the prompt. This is
+application integration of an existing model, not a newly trained checkpoint.
+The design separates natural-language assistance from authoritative actions. The customer
+supplies a structured address and sends a checkout reference through WhatsApp. The
+service matches the sender and revalidates price, stock and expiry before creating one
+order. Payment remains pending and supplied delivery details remain unverified.
+The automated suite completed with 25 passing checks and the client build succeeded.
+These results support the tested application behavior under controlled conditions. They do
+not establish universal answer accuracy or live messaging success. The snapshots identify
+the genuine archived interface images available during preparation.
+The project shows that useful Generative AI automation depends on relevant data, narrow
+action boundaries and transparent failure handling. A dependable continuation should
+measure answer quality, observe the complete live handoff and verify recovery in the
+actual local environment.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 45
+FUTURE ENHANCEMENTS
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 46
+FUTURE ENHANCEMENTS
+1. Complete Database Verification
+Restart the actual demo, inspect retained customer and order records, and restore a backup
+into a separate test location. Record concurrency and duplicate-confirmation behavior
+without treating isolated fixture checks as full deployment evidence.
+2. Strengthen Access Controls
+Review device access, local data retention and at-rest protection. Recheck private routes,
+secret handling and permitted public responses before any production rollout. The trusted
+local-operator entry must not be presented as public production authentication.
+3. Improve Recovery and Notifications
+Measure queue recovery, provider outages and ambiguous transport outcomes. Keep
+loading and retry states visible, preserve conversation order and provide controlled
+operator review rather than silently repeating uncertain sends.
+4. Add Useful Reporting
+Create an evaluated English, Hindi and Hinglish inquiry set. Report supported-fact
+accuracy, unsupported claims, route errors and latency separately from catalog counts,
+accepted orders and provider token usage.
+5. Extend Operational Features
+Complete a live synthetic inquiry-to-order demonstration and capture the actual catalog,
+address and chat states. Evaluate better retrieval and model serving, official
+messaging-channel options and packaging only after the core flow is dependable.
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 47
+BIBLIOGRAPHY
+
+WhatsApp Business Automation
+Dept. of ISE, VVCE, Mysuru
+2026-27
+pg. 48
+BIBLIOGRAPHY
+[1] Y. Song et al., SmallThinker: A Family of Efficient Large Language Models Natively Trained
+for Local Deployment, 2025. [Online]. Available: https://arxiv.org/abs/2507.20984. [Accessed:
+November 4, 2026].
+[2] Tiiny AI, SmallThinker-21BA3B-Instruct, model card. [Online]. Available:
+https://huggingface.co/Tiiny/SmallThinker-21BA3B-Instruct. [Accessed: November 4, 2026].
+[3] ggml-org, llama.cpp, inference runtime and documentation. [Online]. Available:
+https://github.com/ggml-org/llama.cpp. [Accessed: November 4, 2026].
+[4] A. Vaswani et al., Attention Is All You Need, 2017. [Online]. Available:
+https://arxiv.org/abs/1706.03762. [Accessed: November 4, 2026].
+[5] P. Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, 2020.
+[Online]. Available: https://arxiv.org/abs/2005.11401. [Accessed: November 4, 2026].
+[6] Node.js, SQLite API documentation. [Online]. Available: https://nodejs.org/api/sqlite.html.
+[Accessed: November 4, 2026].
+[7] WhatsApp Business Automation local demo source, shared business interfaces, archived
+captures and 25-test run, inspected November 4, 2026.
+[8] Mozilla, Geolocation: watchPosition(), MDN Web Docs. [Online]. Available:
+https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition. [Accessed:
+November 4, 2026].
+[9] React, Learn React; Vite, Getting Started. [Online]. Available: https://react.dev/learn.
+[Accessed: November 4, 2026].
+[10] Zod, Schema validation documentation. [Online]. Available: https://zod.dev/. [Accessed:
+November 4, 2026].

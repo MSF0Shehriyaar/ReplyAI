@@ -1,0 +1,36 @@
+.delivery-pin-picker{min-width:0;border:1px solid var(--c-line,#d7ded8);background:#f6f8f3;border-radius:12px;padding:16px;color:var(--c-ink,#23372e)}
+.delivery-pin-picker>header{display:flex;align-items:flex-start;gap:10px}.delivery-pin-picker>header>svg{flex:none;margin-top:2px;color:var(--c-accent,#345945)}
+.delivery-pin-picker h3{font-size:16px;line-height:1.45;font-weight:650;margin:0}.delivery-pin-picker p{font-size:13px;line-height:1.65;margin:8px 0;color:#4f6056;overflow-wrap:anywhere}
+.delivery-pin-picker button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;padding:10px 14px;border:1px solid #b9c8bd;border-radius:8px;color:#254d39;background:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.5;text-decoration:none;white-space:normal;cursor:pointer;transition:background-color .15s,border-color .15s}
+.delivery-pin-picker button:hover{background:#eaf0e7;border-color:#63836c}.delivery-pin-picker button:disabled{opacity:.55;cursor:default}.delivery-pin-picker :is(button,input,summary,a):focus-visible{outline:3px solid #467a59;outline-offset:3px}
+.delivery-pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.delivery-pin-result{margin:16px 0;padding:14px;background:#fff;border:1px solid #cbd6cd;border-radius:8px}.delivery-pin-result strong{font-size:14px}.delivery-pin-result[data-confirmed=true]{border-color:#5a8567}
+.delivery-pin-picker .delivery-pin-coordinates{font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:.02em}.delivery-pin-picker .delivery-pin-warning{background:#fff5df;color:#794c12;border-left:3px solid #b57a1b;border-radius:4px;padding:10px}
+.delivery-pin-picker .delivery-pin-confirmed{display:flex;align-items:center;gap:6px;color:#275e3b;font-weight:600}.delivery-pin-picker .delivery-pin-remove{display:flex;margin-top:12px;background:transparent;border-color:transparent;color:#4f6056;text-decoration:underline;text-underline-offset:3px;padding-left:0}
+.delivery-map-consent{border-top:1px solid #d8dfd7;padding-top:10px}.delivery-map-canvas{height:300px;min-width:0;width:100%;border-radius:8px;border:1px solid #cbd6cd;isolation:isolate;background:#e5e9e2}.delivery-map .leaflet-container{font-family:inherit}.delivery-map .leaflet-control-attribution{font-size:10px;max-width:100%;background:#fffffff0;color:#253e30}.delivery-map .leaflet-control-attribution a{color:#254e39}.delivery-map .leaflet-control-zoom a{width:42px;height:42px;line-height:42px;color:#213d2b}
+.delivery-map-marker{background:transparent;border:0}.delivery-map-marker span{display:block;width:30px;height:30px;background:#275e40;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px #152c3860}.delivery-map-marker span:after{content:'';position:absolute;width:8px;height:8px;top:8px;left:8px;background:white;border-radius:50%}
+.delivery-map>button{margin-top:12px}.delivery-map-issue{display:block;width:fit-content;min-height:44px;padding:12px 0;font-size:12px;color:#3c654a}.delivery-pin-manual{margin-top:14px;border-top:1px solid #d8dfd7}.delivery-pin-manual summary{cursor:pointer;padding:14px 0;font-size:13px;font-weight:600;min-height:44px}.delivery-pin-inputs{display:grid;gap:12px;margin:10px 0}.commerce-address .delivery-pin-inputs input{font-size:16px;min-height:48px}.delivery-pin-inputs label{font-size:13px}
+@media(min-width:480px){.delivery-pin-inputs{grid-template-columns:1fr 1fr}.delivery-map-canvas{height:340px}}
+@media(max-width:480px){.commerce .commerce-address-grid{grid-template-columns:1fr}.commerce-address-grid label{grid-column:auto}.commerce .commerce-address input,.commerce .commerce-address textarea,.commerce .commerce-address select{font-size:16px}.delivery-pin-picker{padding:14px}.delivery-pin-actions>button{width:100%}}
+@media(prefers-reduced-motion:reduce){.delivery-pin-picker button{transition:none}}
+
+.commerce .commerce-review>span{font-size:12px;line-height:1.6;align-items:flex-start}.commerce .commerce-review>span>svg{flex:none;margin-top:2px}
+
+/* The address form uses short groups, readable examples and large controls. */
+.commerce-address .delivery-address-group{min-width:0;margin:0;padding:16px;border:1px solid var(--c-line,#d7ded8);border-radius:12px;background:#fff}
+.commerce-address .delivery-address-group legend{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:17px;font-weight:650;line-height:1.5;color:var(--c-ink,#23372e)}
+.delivery-address-group legend>span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e7eee5;color:#2e513b;font-size:14px;flex:none}
+.commerce-address .delivery-address-group>p{margin:4px 0 16px;font-size:14px;line-height:1.6;color:#4f6056}
+.commerce-address .delivery-address-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.commerce-address .delivery-address-fields label{font-size:15px;line-height:1.5;gap:8px;font-weight:600}
+.commerce .commerce-address .delivery-address-fields :is(input,select,textarea){min-height:50px;width:100%;font-size:16px;line-height:1.5;border-radius:8px;padding:12px;border-color:#b9c8bd;background:#fff;color:#23372e}
+.commerce-address .delivery-address-fields input::placeholder,.commerce-address .delivery-address-fields textarea::placeholder{color:#66726a;opacity:1;font-size:14px}
+.commerce-address .delivery-address-fields small{font-size:13px;line-height:1.6;color:#4f6056}
+.commerce-address .delivery-address-fields :is(input,select,textarea):focus-visible{outline:3px solid #467a59;outline-offset:2px}
+.commerce-address .delivery-address-group>.delivery-address-country{margin:16px 0 0;font-size:13px}
+.delivery-address-extra{border:1px solid var(--c-line,#d7ded8);border-radius:10px;padding:0 16px;background:#fff}
+.delivery-address-extra>summary{font-size:14px;font-weight:600;line-height:1.6;min-height:48px;padding:13px 0;cursor:pointer;color:#254d39}
+.delivery-address-extra[open]>.delivery-address-fields{padding:8px 0 18px}
+.commerce-address>.commerce-help,.commerce-address>p,.commerce-address .commerce-consent{font-size:14px;line-height:1.65}
+.commerce-address .commerce-consent input{width:22px;height:22px;min-height:22px;margin-top:2px}
+.delivery-pin-numbers>summary{min-height:44px;padding:11px 0;font-size:13px;cursor:pointer;color:#4f6056}
+@media(min-width:760px){.commerce-address .delivery-address-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-address-extra textarea{min-height:100px}}

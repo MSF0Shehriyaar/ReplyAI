@@ -9,7 +9,7 @@ if(x.action==='test-webhook'){
  const appSecret=await secret('instagram_app_secret')||await secret('meta_secret');
  if(!appSecret)throw new AppError('Save an Instagram app secret first.',412);
  // Empty entries cannot enqueue jobs, trigger replies, or mark genuine delivery ready.
- const body=JSON.stringify({object:'instagram',entry:[],diagnostic:'Nina delivery check 🌿'});
+ const body=JSON.stringify({object:'instagram',entry:[],diagnostic:'Ishvika delivery check 🌿'});
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(appSecret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const digest=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(body)));
  const signature='sha256='+Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');

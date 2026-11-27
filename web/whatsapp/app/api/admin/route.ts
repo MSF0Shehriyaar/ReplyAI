@@ -57,7 +57,7 @@ export async function GET(request:Request) {
       db().prepare("SELECT j.id,j.tenant_id AS tenantId,b.name AS businessName,j.thread_id AS threadId,j.status,j.attempts,j.created AS availableAt FROM wa_jobs j JOIN business_tenants b ON b.id=j.tenant_id WHERE j.status IN ('failed','processing','pending') AND b.status<>'deleted' ORDER BY CASE j.status WHEN 'failed' THEN 0 WHEN 'processing' THEN 1 ELSE 2 END,j.created LIMIT 30").all(),
     ]);
     const ownerSessions=ownerRows.results.flatMap(row=>{try{const s=JSON.parse(row.payload);return [{id:row.key.slice('owner_session:'.length),name:s.user||'Owner',createdAt:s.createdAt||null,lastSeenAt:s.lastSeenAt||null,expiresAt:s.expiresAt||null,status:s.revokedAt?'revoked':s.expiresAt>now?'active':'expired',current:row.key==='owner_session:'+owner.jti}];}catch{return [];}});
-    let ninaName='Nina';try{ninaName=(branding&&JSON.parse(branding.payload).profile?.name)||ninaName;}catch{}
+    let ninaName='Ishvika Automation';try{ninaName=(branding&&JSON.parse(branding.payload).profile?.name)||ninaName;}catch{}
     const queueCounts=Object.fromEntries(queue.results.map((row:any)=>[row.status,Number(row.count)]));
     const configMap=new Map(configs.results.map(row=>[row.tenant_id,row.payload]));
     const devices=knownWhatsAppDevices();

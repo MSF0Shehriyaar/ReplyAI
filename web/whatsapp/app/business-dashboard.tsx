@@ -2,6 +2,7 @@
 
 import { MessageSquare, ShoppingBag, Package, Building2, SlidersHorizontal, BarChart3, Link2, ShieldCheck, Trash2, RefreshCw } from 'lucide-react';
 import { mapSearch, mapDirections, mapQuery } from '../lib/map-links';
+import {pinDescription} from '../lib/delivery-pin';
 import ConnectView from './device-connection';
 import CatalogView from './dashboard-catalog';
 import PublicationSettings from './catalog-publication';
@@ -1468,9 +1469,10 @@ function OrdersAndMapView({
                        Postal PIN Code: {selectedOrder.deliveryLocation.pincode}
                     </div>
                   )}
-                  {selectedOrder.deliveryLocation?.lat && (
+                  {Number.isFinite(selectedOrder.deliveryLocation?.lat) && Number.isFinite(selectedOrder.deliveryLocation?.lng) && (
                     <div style={{ color: '#596579', fontSize: 12, marginTop: 2 }}>
-                       GPS: {selectedOrder.deliveryLocation.lat.toFixed(4)}° N, {selectedOrder.deliveryLocation.lng?.toFixed(4)}° E
+                       Pin: {selectedOrder.deliveryLocation?.lat?.toFixed(6)}, {selectedOrder.deliveryLocation?.lng?.toFixed(6)}
+                       {selectedOrder.deliveryLocation?.structuredAddress?.coordinates&&<p>{pinDescription(selectedOrder.deliveryLocation.structuredAddress.coordinates)} · {selectedOrder.deliveryLocation.structuredAddress.coordinates.confirmed?'Customer confirmed':'Customer review not recorded'}</p>}
                     </div>
                   )}
                 </div>
@@ -1523,7 +1525,7 @@ function OrdersAndMapView({
                 <button
                   onClick={() => {
                     const loc = selectedOrder.deliveryLocation;
-                    const text = `DELIVERY DISPATCH SLIP\nOrder ID: ${selectedOrder.id}\nRecipient: ${selectedOrder.customerName} (${selectedOrder.customerPhone})\nItem: ${selectedOrder.productName} (₹${selectedOrder.amount})\nPayment: ${selectedOrder.paymentMode} (${selectedOrder.paymentStatus})\nAddress: ${loc?.raw || ''}\nPIN: ${loc?.pincode || 'MISSING'}\nGPS: ${loc?.lat || ''}, ${loc?.lng || ''}\nGoogle Maps: ${loc?.mapUrl || ''}\nRider Route: ${loc?.directionsUrl || ''}`;
+                    const text = `DELIVERY DISPATCH SLIP\nOrder ID: ${selectedOrder.id}\nRecipient: ${selectedOrder.customerName} (${selectedOrder.customerPhone})\nItem: ${selectedOrder.productName} (₹${selectedOrder.amount})\nPayment: ${selectedOrder.paymentMode} (${selectedOrder.paymentStatus})\nAddress: ${loc?.raw || ''}\nPIN: ${loc?.pincode || 'MISSING'}\nGPS: ${loc?.lat ?? ''}, ${loc?.lng ?? ''}\nGoogle Maps: ${loc?.mapUrl || ''}\nRider Route: ${loc?.directionsUrl || ''}`;
                     navigator.clipboard?.writeText(text);
                     alert('Delivery slip copied to clipboard!');
                   }}
@@ -2264,7 +2266,10 @@ const ui: Record<string, React.CSSProperties> = {
     alignSelf: 'flex-start',
     background: '#ffffff',
     border: '1px solid #e2e8f0',
-    borderRadius: '16px 16px 16px 4px',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
+    borderBottomLeftRadius: 4,
     color: '#0f172a',
     boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
   },
@@ -2272,7 +2277,10 @@ const ui: Record<string, React.CSSProperties> = {
     alignSelf: 'flex-end',
     background: '#f1eefb',
     border: '1px solid #ddd6fe',
-    borderRadius: '16px 16px 4px 16px',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 4,
     color: '#1e1b4b',
     boxShadow: '0 1px 2px rgba(115, 84, 218, 0.05)',
   },

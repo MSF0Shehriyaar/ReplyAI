@@ -69,6 +69,7 @@ export async function GET(req: NextRequest) {
     try {
       creds = await readState<OwnerCredentials | null>('owner_credentials', null);
     } catch {}
+    const setupRequired = !creds?.hasSignedUp && await readState('owner_setup_required', false);
     const hasSignedUp = creds ? !!creds.hasSignedUp : true;
     
     let authenticated = false;
@@ -82,6 +83,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       authenticated,
       hasSignedUp,
+      setupRequired: !!setupRequired,
       username: authenticated ? (creds?.username || 'Owner') : undefined,
       hasPin: !!(creds?.pinHash || creds?.pin),
       user: authenticated ? { userId: 'owner', displayName: creds?.username || 'Workspace Owner' } : undefined
@@ -123,6 +125,9 @@ export async function POST(req: NextRequest) {
     if(!['login','set-pin','signup'].includes(action))return NextResponse.json({error:'Unknown authentication action.'},{status:400});
     if(action==='login')sessionSigningSecret();
     let creds = await readState<OwnerCredentials | null>('owner_credentials', null);
+    if(action==='login'&&!creds?.hasSignedUp&&await readState('owner_setup_required',false)){
+      return NextResponse.json({error:'Create the new owner account from the private server terminal before signing in.',code:'OWNER_SETUP_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
+    }
 
     // ACTION: SET / CHANGE PIN FROM DASHBOARD
     if (action === 'set-pin') {

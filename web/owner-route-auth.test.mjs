@@ -27,6 +27,28 @@ const {proxyPrivateWhatsApp}=await import('./instagram/lib/whatsapp-proxy.ts');
 const {isPrivateWorkspaceRequest,PRIVATE_WORKSPACE_PROOF_HEADER}=await import('./shared/private-workspace-bridge.ts');
 const {NextRequest}=await import('./instagram/node_modules/next/server.js');
 const req=(path,body,cookie)=>new NextRequest('https://owner.test'+path,{method:body?'POST':'GET',headers:{origin:'https://owner.test','content-type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});
+
+test('replacement identity uses the configured profile and never restores the removed account name',async()=>{
+ const {defaults}=await import('./instagram/lib/model.ts');
+ assert.equal(defaults.profile.name,'');assert.equal(defaults.profile.dob,'');assert.equal(defaults.profile.city,'');assert.deepEqual(defaults.followGatePhotos,[]);
+ await server.writeState('settings',{...defaults,profile:{...defaults.profile,name:'New Owner'}});
+ try{
+  assert.equal(await server.generateReply('What is your name?','dm'),'New Owner');
+  await assert.rejects(server.generateReply('What is your name?','dm',[],'removed-account'),/not found/);
+ }finally{await server.writeState('settings',defaults);}
+});
+
+test('reset setup gate rejects old environment PIN and keeps public owner signup disabled',async()=>{
+ const savedPin=process.env.OWNER_PIN;
+ try{
+  process.env.OWNER_PIN='old-bootstrap-secret-that-must-not-work';
+  await server.writeState('owner_setup_required',true);
+  const status=await (await auth.GET(req('/api/auth'))).json();assert.equal(status.setupRequired,true);
+  const response=await auth.POST(req('/api/auth',{action:'login',username:'old-owner',password:process.env.OWNER_PIN}));
+  assert.equal(response.status,403);assert.equal((await response.json()).code,'OWNER_SETUP_REQUIRED');assert.equal(response.headers.get('set-cookie'),null);
+  assert.equal((await auth.POST(req('/api/auth',{action:'signup',username:'public',password:'cannot-register-here'}))).status,403);
+ }finally{await server.writeState('owner_setup_required',false);if(savedPin===undefined)delete process.env.OWNER_PIN;else process.env.OWNER_PIN=savedPin;}
+});
 test('public deployment health check exposes no owner or workspace data',async()=>{const response=await health.GET();assert.equal(response.status,200);assert.deepEqual(await response.json(),{status:'ok'});});
 
 test('missing session configuration reports service unavailable, issues no session and fails readiness',async()=>{

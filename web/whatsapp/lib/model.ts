@@ -38,7 +38,8 @@ export type DeliveryLocation = {
   mappedAt?: number;
 };
 
-export type DeliveryAddress={fullName:string;phone:string;alternatePhone?:string;line1:string;line2:string;locality:string;landmark?:string;city:string;state:string;pincode:string;country:'India';type:'home'|'work'|'other';instructions?:string;coordinates?:{lat:number;lng:number;accuracy:number}};
+export type DeliveryPin={lat:number;lng:number;accuracy?:number;source?:'device'|'manual';capturedAt?:number;confirmed?:boolean};
+export type DeliveryAddress={fullName:string;phone:string;alternatePhone?:string;line1:string;line2:string;locality:string;landmark?:string;city:string;state:string;pincode:string;country:'India';type:'home'|'work'|'other';instructions?:string;coordinates?:DeliveryPin};
 export type CatalogPublication={slug:string;published:boolean;url:string};
 
 export type WAOrderItem = {

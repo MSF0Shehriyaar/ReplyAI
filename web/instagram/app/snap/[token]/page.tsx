@@ -334,7 +334,7 @@ export default function SnapViewerPage() {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
-                <span>Nina Kurain</span>
+                <span>Ishvika</span>
                 <CheckCircle2 size={15} style={{ color: '#a855f7' }} />
               </div>
               <div style={{ fontSize: '11px', color: '#9d94b8', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -626,7 +626,7 @@ export default function SnapViewerPage() {
                   ? 'Screenshot or screen capture attempt detected. The image was destroyed.'
                   : burnReason === 'window_switched' || burnReason === 'tab_hidden'
                   ? 'App switch or blur detected. This snap was permanently destroyed.'
-                  : `This exclusive photoshoot snap was opened by @${snapData?.username || 'follower'} and purged from Nina’s server.`}
+                  : `This exclusive photoshoot snap was opened by @${snapData?.username || 'follower'} and purged from Ishvika’s server.`}
               </p>
 
               <a

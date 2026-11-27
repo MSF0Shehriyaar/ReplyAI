@@ -1,0 +1,1442 @@
+
+=== PAGE 1 ===
+VIDYAVARDHAKA COLLEGE OF ENGINEERING
+Autonomous Institute, Affiliated to Visvesvaraya Technological
+University, Belagavi
+Open Ended Experiment Report for NoSQL
+On
+“Moped Momos”
+Submitted in partial fulfillment for the award of degree of
+Bachelor of Engineering
+In
+Information Science and Engineering
+Submitted by
+MOHAMMED SHEHRIYAAR F (4VV24IS414)
+MOHAMMED ALISHAN (4VV24IS413)
+Under the Guidance of
+Prof. Priya H S
+Faculty Guide
+Department of Computer Science and Engineering
+VVCE, Mysuru
+DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING
+VIDYAVARDHAKA COLLEGE OF ENGINEERING
+MYSURU-570002
+2025-26
+=== PAGE 2 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. i
+EVALUATION SHEET
+OPEN ENDED EXPERIMENT
+Subject: NoSQL
+Project: Moped Momos
+Faculty: Prof. Priya H S
+Faculty Department: Computer Science and Engineering
+Academic Year: 2025-26
+ USN
+ Student Name
+Presentation
+ (5 Marks)
+ Report
+(5 Marks)
+ Total
+(10 Marks)
+4VV24IS414
+Mohammed
+Shehriyaar F
+4VV24IS413
+Mohammed
+Alishan
+Remarks
+Faculty Signature
+Date
+
+=== PAGE 3 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. ii
+ABSTRACT
+Moped Momos supports counter ordering and a separate kitchen display for a food stall.
+This NoSQL project uses MongoDB as its temporary development database. The report
+presents document modelling, embedded item snapshots, CRUD operations, schema
+validation, indexes and aggregation for preparation counts. Dine-in and parcel servings,
+notes, payment records and service completion are handled separately. Browser-captured
+sample workflows demonstrate accurate totals, kitchen updates and removal of served
+work. Desktop layouts are refined for wider screens. Direct database durability,
+concurrency and restore testing remains outside the verified evidence.
+Keywords: NoSQL, MongoDB, document modelling, order management, kitchen
+display, aggregation.
+
+=== PAGE 4 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. iii
+TABLE OF CONTENTS
+Contents
+Page
+Evaluation Sheet
+i
+Abstract
+ii
+CHAPTER 1 INTRODUCTION
+1
+1.1 Background of the Study
+2
+1.2 Purpose of the Project
+2
+1.3 Objectives
+2
+1.4 Scope of the Project
+3
+1.5 Academic Relevance to NoSQL
+3
+CHAPTER 2 EXISTING SYSTEM
+4
+2.1 Overview of the Existing System
+5
+2.2 Limitations of the Existing Workflow
+5
+2.3 Need for a Structured Application
+5
+2.4 Proposed System
+6
+2.5 Benefits of the Proposed Approach
+6
+CHAPTER 3 SYSTEM ANALYSIS AND DESIGN
+7
+3.1 Problem Statement
+8
+3.2 Functional Requirements
+8
+3.3 Main Actors
+8
+3.4 Software Requirements
+9
+3.5 Nonfunctional Requirements
+9
+3.6 Development Constraints
+9
+3.7 Application Architecture
+10
+3.8 Collection Design
+11
+3.9 Embedding and Referencing
+11
+3.10 Document Relationship Model
+12
+3.11 Hardware Requirements
+13
+CHAPTER 4 SYSTEM DEVELOPMENT
+14
+4.1 Overview of Development
+15
+4.2 Applying the Document Model
+15
+4.3 CRUD Operations
+15
+4.4 Ticket Lifecycle and Draft Recovery
+16
+4.5 Schema Validation
+17
+4.6 Indexing Strategy
+17
+4.7 Controlled Updates
+17
+4.8 Kitchen Aggregation
+18
+4.9 Worked Example
+18
+4.10 Owner and Kitchen Interfaces
+19
+4.11 Responsive Desktop Layout
+19
+
+=== PAGE 5 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. iv
+TABLE OF CONTENTS CONTINUED
+Contents
+Page
+4.12 Payment State and Data Exposure
+19
+4.13 Technologies Used
+20
+4.14 Project Directory Structure
+20
+4.15 Accessibility and Usability
+21
+4.16 Development Challenges and Resolutions
+21
+CHAPTER 5 TESTING AND VALIDATION
+22
+5.1 Introduction to Testing
+23
+5.2 Executed Interface Checks
+23
+5.3 Database Verification Plan
+24
+5.4 Recording Database Results
+24
+5.5 Boundary Conditions
+25
+5.6 Mixed Serving Types
+25
+5.7 Access and Display Checks
+25
+5.8 Scope of the Reported Tests
+25
+5.9 Testing Methodology
+26
+5.10 Acceptance Criteria
+26
+5.11 Validation and User Feedback
+26
+CHAPTER 6 RESULTS AND DISCUSSION
+27
+6.1 Summary of Outputs
+28
+6.2 Preparation Counts
+28
+6.3 Desktop Presentation
+28
+6.4 NoSQL Design Outcomes
+29
+6.5 Limitations
+29
+6.6 Discussion
+29
+CHAPTER 7 CODE SNIPPETS
+30
+7.1 MongoDB Connection
+31
+7.2 Order Document
+32
+7.3 Schema Validation
+33
+7.4 CRUD Query Examples
+34
+7.5 Indexes and Controlled Completion
+35
+7.6 Kitchen Aggregation Pipeline
+36
+7.7 Desktop Interface Styling
+37
+CHAPTER 8 SNAPSHOTS
+38
+CONCLUSION
+43
+FUTURE ENHANCEMENTS
+45
+BIBLIOGRAPHY
+47
+
+=== PAGE 6 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 1
+CHAPTER 1
+INTRODUCTION
+
+=== PAGE 7 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 2
+CHAPTER 1
+INTRODUCTION
+1.1 Background of the Study
+A busy momo stall handles many short orders in a small amount of time. The counter
+must record the food preparation, portion, quantity, serving type and customer
+instructions. The kitchen must know what is still waiting to be prepared. When these
+details are communicated through memory, handwritten slips or repeated verbal
+instructions, changes can be missed and preparation counts become difficult to maintain.
+Moped Momos organises this workflow into an owner-operated Orders application and a
+separate Kitchen display. The project is presented for the NoSQL subject, with
+MongoDB used as the temporary development database. The database study focuses
+on representing tickets as documents, embedding item snapshots, querying active orders
+and computing preparation summaries.
+1.2 Purpose of the Project
+The purpose is to connect a practical food-stall workflow with document-oriented
+database design. An order contains a small set of closely related item details, making it a
+useful example for modelling a nested document. MongoDB supports documents, arrays
+and references, allowing the model to follow the way the application reads its data [1].
+1.3 Objectives
+Provide clear counter entry for dine-in and parcel servings.
+Preserve item quantities, accepted prices and kitchen instructions.
+Explain MongoDB document modelling, CRUD, validation, indexes and
+aggregation through the application.
+
+=== PAGE 8 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 3
+1.4 Scope of the Project
+The system is intended for the stall owner and kitchen staff. Customers do not need to
+register or use the application. The owner records orders, reviews their totals, tracks
+collections and marks tickets served. The kitchen receives a restricted preparation view
+containing outstanding items, serving types, quantities and notes.
+MongoDB is the temporary storage choice for the project. The report develops a
+consistent collection model and query design around that choice. The web interfaces were
+examined through the application export. Operational screenshots and workflow checks
+use the application's explicit local sample mode; direct access to the running MongoDB
+service was not available for this documentation pass.
+1.5 Academic Relevance to NoSQL
+The project applies document modelling to a real order rather than treating each screen as
+an isolated form. It considers when to embed item details, when to reference menu
+records, which fields require validation, how to prevent duplicate submissions and how to
+group outstanding servings.
+Documents and collections represent the stall's operational records.
+Embedded arrays keep each ticket and its item snapshots together.
+Queries and projections separate counter data from kitchen data.
+Indexes and version checks protect important record constraints.
+An aggregation pipeline produces active preparation counts.
+
+=== PAGE 9 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 4
+CHAPTER 2
+EXISTING SYSTEM
+
+=== PAGE 10 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 5
+CHAPTER 2
+EXISTING SYSTEM
+2.1 Overview of the Existing System
+In a manual stall workflow, the counter writes a slip or calls out an order. The kitchen
+interprets the preparation, portion and packing instructions. Payment may be tracked in a
+separate notebook. Staff then need to remember whether a ticket is still waiting, already
+handed over or partly paid.
+The same item may be ordered for dine-in and parcel on one ticket. A later change in
+quantity or a request for extra chutney can be missed when information is repeated
+verbally. During a rush, the kitchen also needs to combine similar items across several
+tickets without confusing plates with the number of pieces inside each plate.
+2.2 Limitations of the Existing Workflow
+Information can be lost when an order is handed between staff.
+Dine-in and parcel quantities can be combined incorrectly.
+Unserved preparation totals require repeated manual counting.
+Payment collection and service completion can be confused.
+Historical ticket details are difficult to retrieve consistently.
+2.3 Need for a Structured Application
+A shared ticket record gives the counter and kitchen the same reference. Each saved order
+can carry its own item snapshots and instructions. The owner then closes the active
+service cycle with one Mark served action, while the historical record remains available
+for later review.
+
+=== PAGE 11 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 6
+2.4 Proposed System
+The proposed system separates order administration from preparation display. The owner
+selects menu options and serving quantities, reviews the basket and saves the ticket. The
+kitchen shows only outstanding work. MongoDB documents form the proposed persistent
+representation of this common order record.
+ Table 2.1 Existing and proposed workflow
+Task
+Existing practice
+Proposed behaviour
+Record an order
+Spoken request or slip
+Structured order document
+Separate service
+Staff remember packing
+Service type on each item line
+Retain instructions
+Verbal reminders
+Order and item notes
+Count pending food
+Repeated manual counting
+Grouped unserved quantities
+Complete service
+Remove or discard a slip
+Mark served and retain history
+Track collection
+Separate record or memory
+Collection amount on the ticket
+2.5 Benefits of the Proposed Approach
+The document model keeps a complete ticket readable as one record. The owner can
+review the same item quantities that the kitchen sees. Preparation counts can be derived
+from active tickets, and historical prices can be preserved even when the current menu
+changes. These benefits depend on proper server validation and persistence, not only on
+the appearance of the interface.
+
+=== PAGE 12 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 7
+CHAPTER 3
+SYSTEM ANALYSIS AND DESIGN
+
+=== PAGE 13 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 8
+CHAPTER 3
+SYSTEM ANALYSIS AND DESIGN
+3.1 Problem Statement
+The application must preserve an unambiguous record of what was ordered, how it should
+be served and what is still outstanding. It must distinguish a plate from its pieces, a saved
+ticket from a paid ticket and a served order from an active kitchen task. The NoSQL
+design must support those distinctions without requiring unrelated screens to maintain
+separate copies of the truth.
+3.2 Functional Requirements
+Allow the owner to select available menu preparations and portions.
+Keep dine-in and parcel quantities independent on the same ticket.
+Save kitchen notes and item-specific instructions.
+Record the total, collected amount and payment method separately.
+Show only unserved ordered items in the kitchen view.
+Group preparation counts by item, portion and serving type.
+Remove served quantities from active totals while keeping history.
+Provide readable layouts on desktop and smaller screens.
+3.3 Main Actors
+The owner uses the Orders application. Kitchen staff use the separate viewing display.
+The application service validates requests and coordinates persistent data. The browser
+must not receive unrestricted MongoDB credentials.
+
+=== PAGE 14 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 9
+3.4 Software Requirements
+ Table 3.1 Technology responsibilities
+Component
+Role in the project
+Expo and React Native web
+Orders and Kitchen user interfaces
+JavaScript or TypeScript
+Interface logic and application-service code
+MongoDB
+Temporary document database
+MongoDB driver or mongosh
+Database access and query verification
+Modern web browser
+Desktop interface and workflow demonstration
+3.5 Nonfunctional Requirements
+The interface should preserve an unsent draft when a save fails. Reconnecting displays
+should refresh from the authoritative order store. A stale screen must not silently
+overwrite a newer ticket version. Desktop cards should align within the available width,
+and kitchen information should remain readable at a distance.
+3.6 Development Constraints
+The temporary MongoDB service and its raw execution logs were not accessible during
+report preparation. Database examples in Chapter 7 are therefore identified as reference
+implementations. The screenshots demonstrate the running application's sample
+workflow, with its sample notices retained. No live database timing or recovery guarantee
+is inferred from those captures.
+
+=== PAGE 15 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 10
+3.7 Application Architecture
+The design separates the owner interface, kitchen projection, application service and
+MongoDB database. The application service validates a request before storing it. Displays
+then refresh the permitted view of the saved record. Notifications help refresh the display,
+but they do not replace the persistent order document.
+Orders Application
+Owner counter workspace
+Menu, review and completion
+Kitchen Application
+Restricted preparation view
+Active servings and notes
+Application Service
+Access and request validation
+Save and retrieve permitted data
+MongoDB
+Temporary development database
+Orders, menu options and settings
+Menu Images
+Separate media files
+Referenced by menu metadata
+ Fig 3.1 NoSQL application architecture
+Menu images are represented by file references. The database holds the metadata needed
+to associate an image with a menu option. The kitchen projection contains preparation
+information and omits owner account details, payment destinations and collection
+controls.
+
+=== PAGE 16 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 11
+3.8 Collection Design
+The model uses a small set of collections with clear responsibilities. Order items are
+embedded snapshots. Current menu records remain separate so that the owner can update
+the menu without changing the meaning of existing tickets.
+ Table 3.2 Proposed MongoDB collections
+Collection
+Purpose
+Important fields
+orders
+Saved tickets and embedded
+item snapshots
+stallId, businessDate, sequence,
+status, items, version
+menuOptions
+Current preparations and
+prices
+name, preparation, portion,
+pricePaise, imageRef
+settings
+Stall and access configuration
+stallId, name, timezone, owner
+subject reference
+orderEvents
+Optional history or delivery
+events
+orderId, eventType, actorId,
+createdAt
+3.9 Embedding and Referencing
+An order line embeds the accepted name, preparation, portion, service type, quantity and
+price. It also retains the menu option identifier. This is intentional duplication: the current
+menu describes what can be ordered now, whereas the snapshot describes what was
+accepted on that particular ticket.
+An optional event collection can grow independently from the ticket. If events and order
+updates must commit together, the implementation needs an explicit transaction or a
+documented recovery strategy.
+
+=== PAGE 17 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 12
+3.10 Document Relationship Model
+menuOptions
+Current menu and availability
+Current price and image reference
+orders
+Ticket and embedded items
+Historical accepted snapshots
+settings
+Stall and access configuration
+Referenced by stallId
+orderEvents
+Optional history events
+Referenced by orderId
+ Fig 3.2 Collection relationships and embedded item snapshots
+ Table 3.3 Order fields and constraints
+Field
+Meaning and constraint
+stallId
+Scopes every record to the stall.
+businessDate and sequence
+Identify a daily ticket without replacing its stable
+record ID.
+items
+A nonempty array of item snapshots and quantities.
+totalPaise and collectedPaise
+Integer money values; collection is separate from
+service.
+status and version
+Lifecycle state and controlled-update version.
+idempotencyKey
+Identifies one submission attempt across retries.
+The schema should reject invalid types and values, while the application service checks
+relationships and recalculates prices. A six-piece portion with quantity two means two
+plates. Pieces describe a portion; quantity determines the preparation count.
+
+=== PAGE 18 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 13
+3.11 Hardware Requirements
+The counter and kitchen require separate readable workspaces. The following
+requirements describe the equipment needed for this project; they are not benchmarked
+minimum specifications. The documented desktop inspection used a browser viewport of
+1363 by 936 pixels.
+ Table 3.4 Hardware and operating environment
+Resource
+Project requirement
+Owner device
+Desktop, laptop or touch device capable of running the Orders
+web interface.
+Kitchen display
+A second browser-capable screen positioned so staff can read
+active tickets and preparation totals.
+Input devices
+Keyboard and pointing device for desktop entry, or touch
+input on supported devices.
+Connectivity
+A network connection to the configured application service
+for shared order updates.
+Database host
+A MongoDB environment with capacity selected after
+measuring order volume, query load and retention.
+Development workstation
+A computer that can run the project toolchain, a browser and
+the database verification tools.
+A dedicated graphics processor is not required by the documented ordering workflow.
+Reliable power, screen visibility and network recovery matter more to counter operation
+than graphics performance. Database storage, backup capacity and concurrent-client
+limits remain deployment-specific and require measurement.
+
+=== PAGE 19 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 14
+CHAPTER 4
+SYSTEM DEVELOPMENT
+
+=== PAGE 20 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 15
+CHAPTER 4
+SYSTEM DEVELOPMENT
+4.1 Overview of Development
+Development is organised around the shared ticket record. Menu selection builds a draft;
+review confirms its lines and total; saving creates a ticket; the kitchen displays active
+preparation work; and the owner marks the ticket served. MongoDB is used temporarily
+as the development database for this NoSQL project.
+4.2 Applying the Document Model
+The order document contains an embedded array of items. Each item retains its menu
+reference and accepted description. An item can also contain a note, while an order-level
+note applies to the ticket as a whole. Reading one order therefore retrieves the details
+needed by the review and ticket screens together.
+The design uses application access patterns to decide what belongs together. The model
+follows MongoDB's document and relationship guidance [1]. It does not require all menu
+history, all audit events or every image file to grow inside one ticket.
+4.3 CRUD Operations
+MongoDB exposes document creation, reading, updating and deletion operations [2]. In
+this application, creating a ticket inserts an order, reading retrieves the permitted view,
+and updating changes a controlled field such as service state. Cancellation retains the
+historical ticket instead of physically deleting it.
+Create: save one validated ticket and its item snapshots.
+Read: retrieve active tickets, a ticket detail or daily history.
+Update: change notes, collections or service state with validation.
+
+=== PAGE 21 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 16
+4.4 Ticket Lifecycle and Draft Recovery
+The counter first prepares an unsent draft. The review screen confirms quantities, service
+types and instructions. A successful save creates an active ticket. A failed save must
+preserve the draft so that the owner can retry without rebuilding it.
+Draft
+Select quantities and notes
+Review
+Check service and total
+Saved Active Ticket
+Kitchen sees outstanding work
+Served
+Excluded from active counts
+Save Failure
+Keep the draft
+Cancelled
+Retain history
+Counter marks served
+ Fig 4.1 Ticket lifecycle and controlled completion
+The user-facing completion action is Mark served at the counter. A served ticket is
+retained for history but excluded from the kitchen's active totals. Cancelling a ticket
+similarly removes its preparation work while retaining an explicit cancelled record.
+
+=== PAGE 22 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 17
+4.5 Schema Validation
+Flexible documents still need rules. MongoDB schema validation can constrain field types
+and permitted values [3]. The proposed rules require an order identifier, stall, business
+date, sequence, status and item array. Each item must contain a valid service type and a
+positive quantity. Money values use integer paise.
+Validation also belongs in the application service. The service must load the current
+menu, reject unavailable items and calculate the accepted total. It must not trust a
+browser-supplied price simply because the value has the correct numeric type.
+4.6 Indexing Strategy
+The proposed unique indexes protect a stall's submission key and the combination of
+business date and daily sequence. A separate active-order index supports the kitchen
+query. A unique index enforces uniqueness for the indexed field combination [4].
+4.7 Controlled Updates
+A saved ticket includes a version. An update filters on both the ticket identifier and the
+expected version, then increments that version. MongoDB guarantees atomicity for a
+single-document write, and an expected-value filter can detect a conflicting change [5].
+If the version no longer matches, the service should return a conflict and refresh the
+record. Updating an order and a separate audit document together requires an appropriate
+transaction setup; two independent writes must not be described as one atomic operation.
+
+=== PAGE 23 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 18
+4.8 Kitchen Aggregation
+The kitchen requires a summary of outstanding servings, not a copy of the entire order
+history. An aggregation pipeline can filter documents, expand the item array and group
+quantities [6]. The proposed grouping includes the menu option, portion, serving type and
+unit so that different preparations or drinks are not merged incorrectly.
+Filter orders by stall, business date and active status.
+Expand the items array into one pipeline row per ordered line.
+Apply the dine-in or parcel filter to the individual item rows.
+Group matching rows and sum the ordered quantity.
+Return only groups with outstanding work.
+4.9 Worked Example
+ Table 4.1 Demonstration ticket quantities
+Preparation
+Service
+Plates
+Line total
+Steamed full plate
+Dine-in
+1
+INR 69
+Steamed full plate
+Parcel
+2
+INR 138
+Total
+3
+INR 207
+An earlier sample ticket already contained two steamed parcel plates. Adding the new
+ticket raised the steamed total to five plates: one dine-in and four parcel. Marking the new
+ticket served returned the active total to the original two parcel plates.
+
+=== PAGE 24 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 19
+4.10 Owner and Kitchen Interfaces
+The Orders application provides the owner's counter workspace. The current export
+presents Google sign-in for the configured account. The Kitchen application uses a
+separate viewing-link entry and does not require staff to use the owner's Google
+credentials. The service must enforce these roles on every request.
+4.11 Responsive Desktop Layout
+The Orders frame previously limited desktop content to 480 pixels. The revised web
+layout allows a frame up to 1440 pixels. At wider widths, the active queue uses three
+columns, the basket appears beside the menu and review lines use two columns. Kitchen
+summaries and ticket cards use consistent grid widths.
+At the inspected desktop viewport of 1363 by 936 pixels, the Orders frame filled the
+available width and the basket measured 296 pixels. The document had no horizontal
+overflow. The desktop refinements were applied to the web export and published to the
+existing application.
+4.12 Payment State and Data Exposure
+The collected amount is separate from the ticket's total and service state. A ticket can be
+saved while payment is pending. Scanning a QR code does not by itself prove collection.
+The kitchen projection should omit prices, collected amounts, payment destinations and
+owner access details.
+
+=== PAGE 25 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 20
+4.13 Technologies Used
+The reviewed Expo web export contains Orders and Kitchen interfaces. Expo supports
+browser applications using React Native for web [8].
+ Table 4.2 Technology selection and evidence
+Technology
+Use in this project
+Expo / React Native web
+User interfaces represented by the inspected browser
+export.
+JavaScript bundles
+Exported application logic for navigation, order entry and
+kitchen views.
+Responsive CSS
+Applied desktop layout refinements and breakpoint rules
+[10].
+MongoDB
+Temporary development storage identified for the project;
+queries are documented as reference implementations.
+4.14 Project Directory Structure
+These paths belong to the reviewed website export. The source repository was not
+inspected.
+ Table 4.3 Reviewed export structure
+Path within dist/
+Responsibility
+index.html
+Orders application entry document.
+kitchen/index.html
+Kitchen display entry document.
+desktop-layout.1b2392025025.css
+Applied desktop alignment and grid
+rules.
+_expo/static/js/web/
+Exported JavaScript bundles.
+assets/assets/menu/
+Menu photographs and item illustrations.
+
+=== PAGE 26 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 21
+4.15 Accessibility and Usability
+The workflow keeps dine-in and parcel quantities visible together, preserves written
+kitchen instructions and uses a clear Mark served action. The desktop layout places the
+basket beside the menu so the owner can review quantities without repeatedly moving
+between screens.
+Further accessibility validation should cover keyboard order, visible focus, readable
+zoom, control labels and status announcements. React Native provides accessibility labels
+and related properties [9]. Their presence and behaviour must be checked in each exported
+platform; a visual screenshot alone does not establish accessibility compliance.
+4.16 Development Challenges and Resolutions
+ Table 4.4 Challenges, responses and remaining work
+Challenge
+Response
+Narrow desktop frame
+The applied web CSS widened the workspace, placed the
+basket beside the menu and aligned ticket grids.
+Mixed serving types
+Item lines retain their service type; the proposed aggregation
+filters individual lines before grouping.
+Changing menu prices
+Embedded item snapshots preserve the accepted description
+and price for each saved ticket.
+Unavailable backend
+access
+Sample workflow captures and database reference queries
+are identified separately; persistence checks remain pending.
+Responsive CSS can select styles according to viewport characteristics [10]. The
+documented desktop observation supports the inspected arrangement. Keyboard,
+assistive-technology and additional device checks still need their own recorded results.
+
+=== PAGE 27 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 22
+CHAPTER 5
+TESTING AND VALIDATION
+
+=== PAGE 28 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 23
+CHAPTER 5
+TESTING AND VALIDATION
+5.1 Introduction to Testing
+Testing checks whether the application preserves the order details that the counter and
+kitchen need. The executed checks below use the running local sample application.
+Database operations are recorded separately because the temporary MongoDB service
+was not directly accessible during this report preparation.
+5.2 Executed Interface Checks
+ Table 5.1 Observed interface verification
+ID
+Test case
+Observed result
+UI1
+Independent service
+quantities
+One dine-in and two parcel plates stayed
+separate.
+UI2
+Basket calculation
+Three plates at INR 69 produced INR 207.
+UI3
+Instruction retention
+The order note survived review and save.
+UI4
+Sample ticket creation
+Ticket 006 appeared with pending payment.
+UI5
+Kitchen update
+The separate sample kitchen showed the new
+ticket.
+UI6
+Served-ticket removal
+Mark served removed ticket 006 from the
+kitchen.
+UI7
+Count correction
+Steamed servings changed from five back to
+two.
+UI8
+Serving filter
+Dine-in view retained matching active work.
+
+=== PAGE 29 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 24
+5.3 Database Verification Plan
+The following cases should be executed against the actual MongoDB deployment. The
+queries and design examples in this report provide the test inputs; they are not recorded
+database execution results.
+ Table 5.2 Required MongoDB validation
+Scenario
+Evidence required
+Save and restart
+The same ticket, item snapshots and version remain
+stored.
+Invalid document
+The collection rejects missing or wrongly typed
+required fields.
+Retry the same key
+Repeated submission returns one saved ticket.
+Changed payload, same key
+The service rejects conflicting key reuse.
+Duplicate daily sequence
+The unique constraint rejects a repeated sequence.
+Concurrent updates
+A stale version cannot overwrite a later change.
+Aggregation filter
+Served and cancelled tickets do not enter the active
+count.
+Restore a backup
+A separately restored database matches the intended
+snapshot.
+5.4 Recording Database Results
+Each database check should record its input, expected outcome, actual returned document
+or error, and the database environment. Persistent storage, query performance and
+recovery claims must be based on those results. A screenshot of a working menu does not
+prove a database durability guarantee.
+
+=== PAGE 30 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 25
+5.5 Boundary Conditions
+A valid order must contain at least one item. Each quantity must be positive, each service
+type must be recognised and the total must match the accepted menu prices and any
+permitted adjustment. An unavailable option should be rejected before saving. These rules
+should be applied consistently by the interface, service and database model.
+5.6 Mixed Serving Types
+A line-level serving filter must not select every item on a mixed ticket. For example, a
+ticket containing one dine-in line and one parcel line can match a ticket-level dine-in
+query, but its parcel line must still be excluded from a dine-in preparation count. The
+aggregation example therefore applies that filter after expanding the items array.
+5.7 Access and Display Checks
+The sample kitchen view contained no price amount or Google sign-in control. Only
+outstanding ordered preparations appeared in its summary. Server-side checks for owner
+identity, private viewing-link revocation and unauthorised database access remain
+necessary on the intended deployment.
+5.8 Scope of the Reported Tests
+The observed results establish the local interface workflow and sample state changes.
+They do not establish a live MongoDB connection, a completed OAuth sign-in, a
+measured network latency or a database failover result. Those activities require the
+corresponding configured environment and recorded execution output.
+
+=== PAGE 31 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 26
+5.9 Testing Methodology
+The executed evaluation followed a scenario-based manual walkthrough of the local
+sample application. The counter created a mixed-service order, reviewed the total, saved
+it, checked the separate kitchen view and completed service. Expected values were
+compared with the displayed basket, ticket and preparation counts.
+ Table 5.3 Method and verification scope
+Method
+Application
+Functional walkthrough
+Follow one order through entry, review, save, kitchen display
+and service completion.
+State comparison
+Compare quantities and totals before saving, after saving and
+after marking served.
+Layout inspection
+Check desktop alignment, available width and horizontal
+overflow at the documented viewport.
+Database verification
+Execute the separate persistence, validation, duplicate-key
+and concurrency plan on the configured MongoDB service.
+5.10 Acceptance Criteria
+An accepted workflow preserves item notes and independent serving quantities, calculates
+the correct total and removes served work from active kitchen counts. The observed
+sample workflow met these interface criteria. Database acceptance additionally requires
+the execution evidence listed in Table 5.2.
+5.11 Validation and User Feedback
+The report records implementation observations and the project requirements. A formal
+participant study, staff interview, usability score or faculty acceptance result was not
+supplied. Future user validation should ask counter and kitchen staff to perform the same
+order tasks, then record completion, errors and comments to guide refinements.
+
+=== PAGE 32 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 27
+CHAPTER 6
+RESULTS AND DISCUSSION
+
+=== PAGE 33 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 28
+CHAPTER 6
+RESULTS AND DISCUSSION
+6.1 Summary of Outputs
+The demonstration produced a mixed-service order containing one dine-in plate and two
+parcel plates. The basket and review screen agreed on a total of INR 207. The saved ticket
+retained the kitchen instruction, appeared in the separate preparation view and was
+removed from active work after the counter marked it served.
+6.2 Preparation Counts
+ Table 6.1 Sample state changes
+Stage
+Active tickets
+Steamed plates
+Initial sample queue
+3
+2 parcel
+Ticket 006 added
+4
+1 dine-in and 4 parcel
+Ticket 006 served
+3
+2 parcel
+The count is based on ordered plates rather than the pieces in a portion. Drinks are
+reported using their own serving unit. A served ticket remains useful for history but no
+longer contributes to preparation totals.
+6.3 Desktop Presentation
+The revised layout uses the available desktop width and keeps related controls aligned.
+Menu service cards are paired, the basket remains adjacent to order entry, and active
+tickets use equal-width columns. The captured output is provided in Chapter 8, with
+sample mode retained visibly in the operational screens.
+
+=== PAGE 34 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 29
+6.4 NoSQL Design Outcomes
+The application demonstrates how a ticket can be represented as a nested document with
+embedded item snapshots. The model distinguishes current menu data from historical
+accepted prices. It also identifies the fields needed for active-order queries,
+duplicate-request constraints and controlled state changes.
+The proposed MongoDB implementation uses validation to restrict malformed
+documents, indexes to support record constraints and an aggregation pipeline to calculate
+the kitchen summary. These database designs are documented as implementation
+references until they are checked against the running temporary database.
+6.5 Limitations
+The current web export did not contain a configured backend origin for owner sign-in.
+The operational captures therefore use an archived build's explicit local sample mode. The
+report does not present sample records as real stall sales, and the code examples are not
+substituted for database logs.
+6.6 Discussion
+The main design lesson is to preserve the meaning of the order before adding more
+screens or analytics. Item snapshots, line-level service types and a clear lifecycle make the
+kitchen projection predictable. A dependable NoSQL application also needs server
+enforcement, persistent writes, restore checks and accurate reporting of what was actually
+tested.
+
+=== PAGE 35 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 30
+CHAPTER 7
+CODE SNIPPETS
+
+=== PAGE 36 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 31
+CHAPTER 7
+CODE SNIPPETS
+7.1 MongoDB Connection
+The following reference listings document the proposed MongoDB implementation. They
+are not presented as database execution logs. Connection details belong in server
+configuration rather than browser code.
+ Listing 7.1 Reusable server-side database connection
+import { MongoClient } from "mongodb";
+let connection;
+export async function getDatabase() {
+  const uri = process.env.MONGODB_URI;
+  const database = process.env.MONGODB_DATABASE;
+  if (!uri || !database) {
+    throw new Error("Database configuration is missing");
+  }
+  connection ??= new MongoClient(uri).connect().catch(error => {
+    connection = undefined;
+    throw error;
+  });
+  return (await connection).db(database);
+}
+The application service can reuse the connection promise and reset it after a failed
+connection attempt. The service should expose only the permitted API operations to the
+owner and kitchen clients.
+
+=== PAGE 37 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 32
+7.2 Order Document
+This example represents the demonstrated mixed-service ticket. Prices are integer paise,
+item quantities count plates and the two service types remain separate. The timestamp is
+generated by the service in an actual implementation.
+ Listing 7.2 Example order document
+const order = {
+  _id: "order-006", stallId: "moped-momos",
+  businessDate: "2026-10-27", sequence: 6,
+  status: "pending", version: 1,
+  idempotencyKey: "request-006",
+  items: [
+    { lineId: "line-1", optionId: "steam-full",
+      preparation: "Steamed", portion: "Full plate",
+      unit: "plates", pieces: 6, serviceType: "dine-in",
+      quantity: 1, unitPricePaise: 6900,
+      lineTotalPaise: 6900 },
+    { lineId: "line-2", optionId: "steam-full",
+      preparation: "Steamed", portion: "Full plate",
+      unit: "plates", pieces: 6, serviceType: "takeaway",
+      quantity: 2, unitPricePaise: 6900,
+      lineTotalPaise: 13800 }
+  ],
+  note: "Extra chutney for parcel plates",
+  totalPaise: 20700, collectedPaise: 0,
+  paymentMethod: "cash", createdAt: new Date()
+};
+Changing the current menu price must not rewrite the unitPricePaise already accepted in
+this document. A later ticket can use a new price while this ticket retains its original total.
+
+=== PAGE 38 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 33
+7.3 Schema Validation
+The example below constrains important order fields. A complete deployment should
+extend the validator to all required item snapshot fields and combine it with service-level
+checks for prices, ownership and menu availability.
+ Listing 7.3 Example collection validator
+db.createCollection("orders", {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["stallId", "businessDate", "status",
+               "version", "totalPaise", "items"],
+    properties: {
+      stallId: { bsonType: "string" },
+      businessDate: { bsonType: "string" },
+      version: { bsonType: "int", minimum: 1 },
+      totalPaise: { bsonType: ["int", "long"], minimum: 0 },
+      status: { enum: ["pending", "preparing", "ready",
+                        "completed", "cancelled"] },
+      items: { bsonType: "array", minItems: 1, items: {
+        bsonType: "object",
+        required: ["optionId", "quantity", "serviceType"],
+        properties: {
+          optionId: { bsonType: "string" },
+          quantity: { bsonType: "int", minimum: 1 },
+          serviceType: { enum: ["dine-in", "takeaway"] }
+        }
+      }}
+    }
+  }}
+});
+This is a reference definition for a new test collection. Existing collections should be
+inspected before their validation rules are changed. The listing is not evidence that the
+owner's current collection already uses these rules.
+
+=== PAGE 39 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 34
+7.4 CRUD Query Examples
+These mongosh examples show insertion, active-ticket retrieval, controlled collection
+recording and deletion of an unused test menu option. The actual service must
+authenticate the actor and validate values before executing an operation.
+ Listing 7.4 Document CRUD operations
+// Create a validated example order.
+db.orders.insertOne(order);
+// Read active orders in creation order.
+db.orders.find({
+  stallId: "moped-momos", businessDate: "2026-10-27",
+  status: { $in: ["pending", "preparing", "ready"] }
+}).sort({ createdAt: 1 });
+// Update a collection record using the known version.
+db.orders.updateOne(
+  { _id: "order-006", stallId: "moped-momos", version: 1 },
+  { $set: { collectedPaise: 20700, paymentMethod: "cash" },
+    $inc: { version: 1 } }
+);
+// Delete only an unused option in an isolated test database.
+db.menuOptions.deleteOne({ _id: "unused-test-option" });
+The collection update illustrates an explicit owner-recorded payment. It must not be
+triggered merely by displaying or scanning a QR code. Order cancellation should update
+the ticket status and preserve its history rather than deleting the sales record.
+For a kitchen API, return a projection containing only the permitted preparation fields.
+The unrestricted find result above is a service-side query example, not a response that
+should be exposed directly to kitchen clients.
+
+=== PAGE 40 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 35
+7.5 Indexes and Controlled Completion
+ Listing 7.5 Suggested indexes and version-checked update
+db.orders.createIndex(
+  { stallId: 1, idempotencyKey: 1 }, { unique: true }
+);
+db.orders.createIndex(
+  { stallId: 1, businessDate: 1, sequence: 1 },
+  { unique: true }
+);
+db.orders.createIndex(
+  { stallId: 1, businessDate: 1, status: 1, createdAt: 1 }
+);
+const expectedVersion = 1;
+const result = db.orders.updateOne(
+  { _id: "order-006", stallId: "moped-momos",
+    version: expectedVersion,
+    status: { $in: ["pending", "preparing", "ready"] } },
+  { $set: { status: "completed", servedAt: new Date() },
+    $inc: { version: 1 } }
+);
+if (result.matchedCount !== 1) {
+  throw new Error("Ticket changed; refresh before retrying");
+}
+The first unique index assumes that every saved order has a submission key. On a retry,
+the service should find the saved ticket for that key and compare the canonical payload.
+Identical retries return the saved result; changed payloads are rejected. Independent
+customers with identical baskets must still receive separate tickets.
+The expectedVersion value is supplied from the last accepted ticket state. A stale version
+must not silently overwrite a newer record. Index creation and update behaviour still
+require verification on the intended database.
+
+=== PAGE 41 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 36
+7.6 Kitchen Aggregation Pipeline
+The serving filter is applied to individual item rows after unwind. Set the requested
+service to dine-in or takeaway, or omit that stage when the kitchen is displaying all
+serving types.
+ Listing 7.6 Active servings grouped by preparation
+db.orders.aggregate([
+  { $match: {
+      stallId: "moped-momos", businessDate: "2026-10-27",
+      status: { $in: ["pending", "preparing", "ready"] }
+  }},
+  { $unwind: "$items" },
+  // Optional line filter for the selected kitchen view:
+  { $match: { "items.serviceType": "dine-in" } },
+  { $group: {
+      _id: {
+        optionId: "$items.optionId",
+        preparation: "$items.preparation",
+        portion: "$items.portion",
+        serviceType: "$items.serviceType",
+        unit: "$items.unit"
+      },
+      servings: { $sum: "$items.quantity" }
+  }},
+  { $sort: { "_id.preparation": 1, "_id.portion": 1 } }
+]);
+For the example ticket alone, the dine-in view should return one steamed full-plate
+serving. Without the line-filter stage, it should return separate groups containing one
+dine-in serving and two parcel servings. These are expected results for the reference
+fixture, not captured output from the owner's MongoDB service.
+
+=== PAGE 42 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 37
+7.7 Desktop Interface Styling
+The following excerpt is from the applied desktop stylesheet. It keeps the menu and
+basket adjacent at wider widths and gives active tickets equal columns. Smaller screens
+retain the stacked mobile arrangement.
+ Listing 7.7 Excerpt from the applied desktop CSS
+@media (min-width: 1000px) {
+  [data-testid="order-workspace"] {
+    flex-direction: row !important;
+  }
+  [data-testid="menu-list"] {
+    flex: 1 1 0% !important;
+    min-width: 0;
+  }
+  [data-testid="basket-dock"] {
+    flex: 0 0 296px;
+    width: 296px;
+    margin: 24px 24px 24px 0;
+  }
+  [data-testid="queue-list"] > div {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+The layout change concerns presentation. It does not replace database validation, owner
+authentication or kitchen access control. The screenshots show the resulting arrangement
+in the running sample build.
+
+=== PAGE 43 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 38
+CHAPTER 8
+SNAPSHOTS
+
+=== PAGE 44 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 39
+CHAPTER 8
+SNAPSHOTS
+ Fig 8.1 Desktop order entry in local sample mode
+ Fig 8.2 Desktop active queue in local sample mode
+
+=== PAGE 45 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 40
+ Fig 8.3 Order review in local sample mode
+ Fig 8.4 Kitchen summary in local sample mode
+
+=== PAGE 46 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 41
+ Fig 8.5 Complete kitchen tickets in local sample mode
+Ticket 006 contains one dine-in steamed plate and two parcel steamed plates. The kitchen
+note is preserved on the ticket. The separate summary includes only the active ordered
+preparations. Food is counted in plates, while the mojito is counted as a drink.
+After the counter marked ticket 006 served, the kitchen removed it from active work. The
+steamed count returned from five plates to the two parcel plates on the earlier ticket.
+These captures show the actual running local sample application, not generated interface
+mockups.
+
+=== PAGE 47 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 42
+ Fig 8.6 Current owner-access screen
+The current application export presents owner Google access. Its sign-in control remains
+unavailable until the backend connection is configured. The image is cropped to the
+application panel for readability. No account credentials were entered for this capture.
+The operational screenshots in Figures 8.1 to 8.5 use the application's explicit local
+sample mode. Their ticket values illustrate the tested workflow and must not be
+interpreted as actual stall sales or as proof of a live MongoDB connection.
+
+=== PAGE 48 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 43
+CONCLUSION
+
+=== PAGE 49 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 44
+CONCLUSION
+Moped Momos provides a practical NoSQL application scenario in which an owner's
+order entry and a kitchen's preparation view depend on the same ticket record. MongoDB
+is the temporary development database, and the report models a ticket as a document with
+an embedded array of accepted item snapshots.
+The design keeps quantity, portion, preparation and service type together. It separates
+current menu prices from historical accepted prices and distinguishes pending collection
+from service completion. The proposed MongoDB queries cover document creation,
+retrieval, controlled updates, validation, indexes and preparation aggregation.
+The running local sample workflow confirmed the basket calculation, instruction
+retention, sample ticket creation, kitchen updates and removal of served quantities.
+Desktop refinements also improved the use of wider screens by aligning the menu, basket,
+review lines and ticket grids.
+The database examples provide a coherent implementation reference. Direct
+persistent-data, concurrency, restore and authenticated deployment checks remain
+necessary on the intended MongoDB service. The report keeps those pending checks
+separate from the observed interface results.
+The project shows that a useful NoSQL design begins with clear record ownership and
+access patterns. Preserving the meaning of a ticket makes the interface, kitchen count and
+historical view easier to reason about and test.
+
+=== PAGE 50 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 45
+FUTURE ENHANCEMENTS
+
+=== PAGE 51 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 46
+FUTURE ENHANCEMENTS
+1. Complete Database Verification
+Connect the intended MongoDB service, inspect the actual collections and execute the
+validation plan. Record persistent writes, duplicate-key handling, version conflicts and the
+results of a restore into a separate test database.
+2. Strengthen Access Controls
+Verify the permitted Google account on the server. Test private kitchen-link replacement
+and ensure that kitchen requests cannot read payment data, alter the menu or execute
+owner-only actions.
+3. Improve Recovery and Notifications
+Provide clear connection and stale-state indicators. Refresh authoritative ticket data after
+reconnection. If event delivery is added, measure its behaviour and make recovery
+independent of one in-memory notification.
+4. Add Useful Reporting
+Build daily preparation and collection summaries using documented MongoDB
+aggregation queries. Separate sales, collections, cancelled tickets, food plates and drink
+servings so that the owner can interpret the totals correctly.
+5. Extend Operational Features
+Add receipt printing, supported device packaging and demand summaries after core
+persistence is dependable. Any future replication or sharding setup should be introduced
+for a measured requirement and tested in its actual deployment.
+
+=== PAGE 52 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 47
+BIBLIOGRAPHY
+
+=== PAGE 53 ===
+Moped Momos
+Dept. of ISE, VVCE, Mysuru
+2025-26
+pg. 48
+BIBLIOGRAPHY
+[1] MongoDB, Data Modeling in MongoDB, Database Manual. [Online]. Available: 
+https://www.mongodb.com/docs/manual/data-modeling/. [Accessed: October 27, 2026].
+[2] MongoDB, MongoDB CRUD Operations, Database Manual. [Online]. Available: 
+https://www.mongodb.com/docs/manual/crud/. [Accessed: October 27, 2026].
+[3] MongoDB, Schema Validation, Database Manual. [Online]. Available: 
+https://www.mongodb.com/docs/manual/core/schema-validation/. [Accessed: October 27, 
+2026].
+[4] MongoDB, Unique Indexes, Database Manual. [Online]. Available: 
+https://www.mongodb.com/docs/manual/core/index-unique/. [Accessed: October 27, 2026].
+[5] MongoDB, Atomicity and Transactions, Database Manual. [Online]. Available: 
+https://www.mongodb.com/docs/manual/core/write-operations-atomicity/. [Accessed: 
+October 27, 2026].
+[6] MongoDB, Aggregation Operations, Database Manual. [Online]. Available: 
+https://www.mongodb.com/docs/manual/aggregation/. [Accessed: October 27, 2026].
+[7] Moped Momos application web exports. Owner and Kitchen interfaces, desktop layout and 
+local sample workflow, inspected October 27, 2026. Application address: 
+https://moped-momos-counter.mohammedkhasiminfo.chatgpt.site. Access depends on the 
+configured owner account.
+[8] Expo, Develop websites with Expo. [Online]. Available: 
+https://docs.expo.dev/workflow/web/. [Accessed: October 27, 2026].
+[9] React Native, Accessibility. [Online]. Available: https://reactnative.dev/docs/accessibility. 
+[Accessed: October 27, 2026].
+[10] Mozilla, Using media queries, MDN Web Docs. [Online]. Available: 
+https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using. [Accessed: 
+October 27, 2026].

@@ -25,7 +25,7 @@ test('published catalog checkout, private delivery details and authoritative Wha
     await saveCatalogPublication(b.tenantId,'beta-watches',true);
     await assert.rejects(publicCatalog('biz_titan_watches'),error=>error.status===404);
   });
-  const input={slug:'alpha-watches',requestKey:crypto.randomUUID(),items:[{productId:'watch',quantity:2}],address,consent:true};let receipt;
+  const input={slug:'alpha-watches',requestKey:crypto.randomUUID(),items:[{productId:'watch',quantity:2}],address:{...address,coordinates:{lat:12.971612,lng:77.594623,accuracy:22,source:'device',capturedAt:Date.now(),confirmed:true}},consent:true};let receipt;
   await t.test('checkout rejects CSRF, missing address fields and customer-supplied pricing',async()=>{
     assert.equal((await checkoutRoute.POST(request(input,'https://attacker.test'))).status,403);
     assert.equal((await checkoutRoute.POST(request({...input,amount:1,paymentStatus:'paid'}))).status,400);
@@ -43,7 +43,7 @@ test('published catalog checkout, private delivery details and authoritative Wha
     await assert.rejects(confirmCatalogCheckout(b.tenantId,address.phone,receipt.confirmationText,'fixture-thread'),error=>error.status===403);
     await assert.rejects(confirmCatalogCheckout(a.tenantId,'911111111111',receipt.confirmationText,'fixture-thread'),error=>error.status===403);
     assert.equal(await confirmCatalogCheckout(a.tenantId,address.phone,'UPI paid '+receipt.confirmationText,'fixture-thread'),null);
-    const confirmation=await confirmCatalogCheckout(a.tenantId,address.phone,receipt.confirmationText,'fixture-thread');assert.equal(confirmation.order.amount,2000);assert.equal(confirmation.order.paymentStatus,'pending');assert.equal(confirmation.order.orderStatus,'confirmed');assert.equal(confirmation.order.deliveryLocation.structuredAddress.line1,address.line1);assert.equal(confirmation.order.deliveryLocation.verified,false);
+    const confirmation=await confirmCatalogCheckout(a.tenantId,address.phone,receipt.confirmationText,'fixture-thread');assert.equal(confirmation.order.amount,2000);assert.equal(confirmation.order.paymentStatus,'pending');assert.equal(confirmation.order.orderStatus,'confirmed');assert.equal(confirmation.order.deliveryLocation.structuredAddress.line1,address.line1);assert.equal(confirmation.order.deliveryLocation.verified,false);assert.deepEqual(confirmation.order.deliveryLocation.structuredAddress.coordinates,input.address.coordinates);assert.equal(new URL(confirmation.order.deliveryLocation.directionsUrl).searchParams.get('destination'),'12.971612,77.594623');
     assert.equal((await confirmCatalogCheckout(a.tenantId,address.phone,receipt.confirmationText,'fixture-thread')).order.id,confirmation.order.id);assert.equal((await server.allOrders(a.tenantId)).length,1);assert.equal((await server.allOrders(b.tenantId)).length,0);
   });
   await t.test('reads preserve separate repeated purchases and never recreate orders from AI chat',async()=>{
@@ -63,5 +63,14 @@ test('published catalog checkout, private delivery details and authoritative Wha
     await server.db().prepare("UPDATE catalog_checkouts SET expires_at=0 WHERE status='pending_chat'").run();await purgeExpiredCatalogCheckouts();
     assert.equal((await server.db().prepare("SELECT count(*) AS n FROM catalog_checkouts WHERE status='pending_chat'").first()).n,0);
     const confirmed=(await server.db().prepare("SELECT address_cipher FROM catalog_checkouts WHERE status='confirmed'").all()).results;assert.ok(confirmed.length>0);assert.ok(confirmed.every(row=>row.address_cipher===''));
+  });
+  await t.test('manual entrance pins survive checkout confirmation without invented accuracy',async()=>{
+    const pin={lat:0,lng:-77.312345,source:'manual',confirmed:true};
+    const response=await checkoutRoute.POST(request({...input,requestKey:crypto.randomUUID(),address:{...address,coordinates:pin}}));assert.equal(response.status,200);
+    const receipt=await response.json();assert.ok(!JSON.stringify(receipt).includes('-77.312345'));
+    const result=await confirmCatalogCheckout(a.tenantId,address.phone,receipt.confirmationText,'manual-pin-order');
+    assert.deepEqual(result.order.deliveryLocation.structuredAddress.coordinates,pin);assert.equal(result.order.deliveryLocation.verified,false);
+    assert.equal(new URL(result.order.deliveryLocation.directionsUrl).searchParams.get('destination'),'0,-77.312345');
+    assert.equal((await checkoutRoute.POST(request({...input,requestKey:crypto.randomUUID(),address:{...address,coordinates:{...pin,confirmed:false}}}))).status,400);
   });
 });

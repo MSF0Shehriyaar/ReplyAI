@@ -1,7 +1,7 @@
 import {db,settings,AppError} from './server';
 import {publicCatalog} from './public-catalog';
-import {normalizeCustomerPhone,formatDeliveryAddress,type CatalogCheckoutInput} from './checkout-contract';
-import type {CatalogItem,DeliveryAddress,DeliveryLocation,WAOrder,WAOrderItem,WASettings} from './model';
+import {normalizeCustomerPhone,deliveryLocationFromAddress,type CatalogCheckoutInput} from './checkout-contract';
+import type {CatalogItem,DeliveryAddress,WAOrder,WAOrderItem,WASettings} from './model';
 const encoder=new TextEncoder();
 async function key(usage:KeyUsage[]){const value=process.env.CREDENTIALS_KEY||'';if(!/^[a-fA-F0-9]{64}$/.test(value))throw new AppError('Secure checkout is unavailable.',503);return crypto.subtle.importKey('raw',Uint8Array.from(value.match(/../g)!,v=>parseInt(v,16)),usage.includes('encrypt')?'AES-GCM':{name:'HMAC',hash:'SHA-256'},false,usage);}
 async function digest(value:string){return Buffer.from(await crypto.subtle.sign('HMAC',await key(['sign']),encoder.encode('catalog-checkout:v1:'+value))).toString('hex');}
@@ -62,8 +62,8 @@ export async function confirmCatalogCheckout(tenantId:string,senderPhone:string,
     const items=JSON.parse(row.items) as WAOrderItem[];
     const latest=priceItems(items.map(item=>({productId:item.productId!,quantity:item.quantity})),config?.catalog||[]);
     if(latest.amount!==row.amount||latest.currency!==row.currency||latest.items.some((item,index)=>item.unitPrice!==items[index].unitPrice))throw new AppError('Prices or availability changed. Review the catalog and create a new checkout.',409);
-    const address=await unseal(row.address_cipher,tenantId+':'+row.id),raw=formatDeliveryAddress(address),point=address.coordinates;
-    const location:DeliveryLocation={raw,formattedAddress:raw,structuredAddress:address,pincode:address.pincode,pincodeMissing:false,hasAddressDetails:true,street:address.line1+', '+address.line2,locality:address.locality,city:address.city,state:address.state,lat:point?.lat,lng:point?.lng,source:'customer',precision:point?'supplied':'unknown',confidence:point&&point.accuracy<=50?'high':'medium',verified:false,needsReview:true,mappedAt:Date.now()};
+    const address=await unseal(row.address_cipher,tenantId+':'+row.id);
+    const location=deliveryLocationFromAddress(address);
     const now=Date.now(),order:WAOrder={id:'ORD-'+crypto.randomUUID(),checkoutId:row.id,threadId,customerName:address.fullName,customerPhone:address.phone,productName:items.map(item=>item.productName+' × '+item.quantity).join(', '),items,quantity:items.reduce((sum,item)=>sum+item.quantity,0),amount:row.amount,subtotal:row.amount,currency:row.currency,paymentMode:'Pending',paymentStatus:'pending',orderStatus:'confirmed',deliveryLocation:location,notes:'Confirmed from the checkout phone number in WhatsApp. Address and payment require merchant verification.',createdAt:now,updatedAt:now};
     await tx.prepare('INSERT INTO wa_orders(id,thread_id,phone,payload,status,created,updated,tenant_id) VALUES (?,?,?,?,?,?,?,?)').bind(order.id,threadId,address.phone,JSON.stringify(order),'confirmed',now,now,tenantId).run();
     await tx.prepare("UPDATE catalog_checkouts SET status='confirmed',order_id=?,address_cipher='' WHERE id=? AND tenant_id=? AND status='pending_chat'").bind(order.id,row.id,tenantId).run();

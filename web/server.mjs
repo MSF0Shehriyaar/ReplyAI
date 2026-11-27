@@ -1,4 +1,4 @@
-// ─── Nina Automation Monorepo Gateway & Process Orchestrator ───────────────
+// ─── Ishvika Automation Monorepo Gateway & Process Orchestrator ───────────────
 // Spawns and manages both Instagram Automation and WhatsApp Automation services
 // on a single unified Render deployment.
 
@@ -26,7 +26,7 @@ const publicPort = Number(process.env.PORT || 10000);
 const instagramPort = 3000;
 const whatsappPort = 3001;
 
-console.log('🚀 Starting Nina Automation Monorepo Gateway...');
+console.log('🚀 Starting Ishvika Automation Monorepo Gateway...');
 console.log(`📡 Public Gateway Port: ${publicPort}`);
 console.log(`📸 Instagram Service Port: ${instagramPort}`);
 console.log(`💬 WhatsApp Service Port: ${whatsappPort}`);

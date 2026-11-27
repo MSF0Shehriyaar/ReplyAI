@@ -3,7 +3,7 @@ import "./globals.css";
 import "../../shared/product-theme.css";
 
 export const metadata: Metadata = {
-  title: "Nina · Control Room",
+  title: "Ishvika Automation · Control Room",
   description: "Your private workspace for Instagram conversations, personality, and reply controls.",
   icons: {
     icon: "/favicon.svg",

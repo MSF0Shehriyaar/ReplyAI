@@ -307,7 +307,7 @@ export default function TestLab({ workspace: w, onReload }: { workspace: Workspa
                   onChange={e => setPostContext(e.target.value)}
                   placeholder="e.g. Red dress sunset walk at Marine Drive, golden hour lighting"
                 />
-                <small className="text-xs text-muted-foreground">Simulates a comment left on a specific reel so Nina replies with grounded scene awareness.</small>
+                <small className="text-xs text-muted-foreground">Simulates a comment left on a specific reel so Ishvika replies with grounded scene awareness.</small>
               </label>
             )}
 

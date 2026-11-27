@@ -48,6 +48,7 @@ Thumbs.db
 *.log
 *.mp4
 *.tsbuildinfo
+*.zip
 *.bak
 scratch/
 

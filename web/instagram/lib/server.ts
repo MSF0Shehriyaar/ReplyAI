@@ -28,7 +28,7 @@ export function errorResponse(e:unknown){
   return Response.json({error:(e as any).message},{status:(e as any).status || 400});
  }
  const message=e instanceof Error?e.message:'Unknown error';
- console.error('Nina operation failed:',message,e instanceof Error?e.stack:'');
+ console.error('Ishvika operation failed:',message,e instanceof Error?e.stack:'');
  return Response.json({error:'This action could not be completed. Please try again.'},{status:500});
 }
 // Sites dispatch enforces owner-only access before any request reaches this
@@ -153,7 +153,7 @@ export async function refreshAllProviderLimits(){
    if(!key)continue;
    const config=providerConfig[p.provider];
    if(p.provider==='aihorde'){
-    const res=await fetch('https://aihorde.net/api/v2/find_user',{headers:{apikey:key,'Client-Agent':'NinaUncensored:1.0:web'},signal:AbortSignal.timeout(6000)}).catch(()=>null);
+    const res=await fetch('https://aihorde.net/api/v2/find_user',{headers:{apikey:key,'Client-Agent':'IshvikaAutomation:1.0:web'},signal:AbortSignal.timeout(6000)}).catch(()=>null);
     if(res){const data=await res.json().catch(()=>({}));await traceAPI('provider',p.id,p.provider,res.status,res.headers,data);}
    }else if(p.provider==='cloudflare'){
     if(key.includes(':')){
@@ -195,7 +195,7 @@ export const settingsSchema=z.object({cycleEnabled:z.union([z.boolean(),z.number
 export async function instagramAccounts():Promise<InstagramAccount[]>{
  const c=await readState<any>('connection',{});const extra=await readState<InstagramAccount[]>('instagram_accounts',[]);
  const saved=await db().prepare("SELECT key FROM encrypted_secrets WHERE key='instagram_token'").first();
- return [...(saved?[{id:'legacy-instagram',username:c.username,igId:c.igId,verified:!!c.instagramVerified,enabled:c.automationEnabled!==false,dmEnabled:c.dmEnabled!==false,commentsEnabled:c.commentsEnabled!==false,aiEnabled:c.aiEnabled!==false,lastEvent:c.lastEvent,testedAt:c.testedAt,replyName:c.replyName||'Nina Kurain',providerId:c.providerId,tone:c.tone,customInstructions:c.customInstructions,replyDelaySeconds:c.replyDelaySeconds,dmReplyDelaySeconds:c.dmReplyDelaySeconds,commentReplyDelaySeconds:c.commentReplyDelaySeconds,cycleEnabled:c.cycleEnabled,commentSleepEnabled:c.commentSleepEnabled,dmSleepEnabled:c.dmSleepEnabled,cycleActiveMinutes:c.cycleActiveMinutes,cycleBreakMinutes:c.cycleBreakMinutes}]:[]),...extra.map(a=>({...a,dmEnabled:a.dmEnabled!==false,commentsEnabled:a.commentsEnabled!==false,aiEnabled:a.aiEnabled!==false}))];
+ return [...(saved?[{id:'legacy-instagram',username:c.username,igId:c.igId,verified:!!c.instagramVerified,enabled:c.automationEnabled!==false,dmEnabled:c.dmEnabled!==false,commentsEnabled:c.commentsEnabled!==false,aiEnabled:c.aiEnabled!==false,lastEvent:c.lastEvent,testedAt:c.testedAt,replyName:c.replyName||'Ishvika',providerId:c.providerId,tone:c.tone,customInstructions:c.customInstructions,replyDelaySeconds:c.replyDelaySeconds,dmReplyDelaySeconds:c.dmReplyDelaySeconds,commentReplyDelaySeconds:c.commentReplyDelaySeconds,cycleEnabled:c.cycleEnabled,commentSleepEnabled:c.commentSleepEnabled,dmSleepEnabled:c.dmSleepEnabled,cycleActiveMinutes:c.cycleActiveMinutes,cycleBreakMinutes:c.cycleBreakMinutes}]:[]),...extra.map(a=>({...a,dmEnabled:a.dmEnabled!==false,commentsEnabled:a.commentsEnabled!==false,aiEnabled:a.aiEnabled!==false}))];
 }
 export async function providerConnections():Promise<ProviderConnection[]>{
  const c=await readState<any>('connection',{});const extra=await readState<ProviderConnection[]>('ai_providers',[]);const s=await settings();
@@ -444,7 +444,7 @@ export function explicitBoundaryDraft(channel:'dm'|'comment',history:Thread['mes
     ];
  return generalDmReplies.find(reply => !previous.includes(reply)) ?? generalDmReplies[0];
 }
-export function nameOnlyReply(input:string):string|null { const question=input.trim().replace(/[?!.,]+$/g,'').replace(/\s+/g,' ').toLowerCase(); return /^(?:(?:hi|hey|hello)[, !]+)?(?:who (?:is|are) (?:this|you)|who['’]s this|what(?:['’]s| is) your (?:full )?name|your name|may i know your name)$/.test(question)?'Nina Kurain':null; }
+export function nameOnlyReply(input:string,name='Ishvika'):string|null { const question=input.trim().replace(/[?!.,]+$/g,'').replace(/\s+/g,' ').toLowerCase(); return /^(?:(?:hi|hey|hello)[, !]+)?(?:who (?:is|are) (?:this|you)|who['’]s this|what(?:['’]s| is) your (?:full )?name|your name|may i know your name)$/.test(question)?name:null; }
 export { enforceRespectfulFemaleGrammar, buildSystemPrompt } from './reply-style';
 export function maskSensitiveAnatomy(text:string):string {
  return text
@@ -461,8 +461,8 @@ export function sanitizeInstagramText(text:string,maxWords=15):string {
   .replace(/<think>[\s\S]*?<\/think>/g,'')
   .replace(/<\|[a-z0-9_]+\|>/gi,'')
   .replace(/<\/?(?:start|end)_of_turn>/gi,'')
-  .replace(/^\s*\[(?:You replied|Assistant|Nina|User)\]:?\s*/i,'')
-  .replace(/^(?:Assistant|Nina|You):\s*/i,'')
+  .replace(/^\s*\[(?:You replied|Assistant|Ishvika|User)\]:?\s*/i,'')
+  .replace(/^(?:Assistant|Ishvika|You):\s*/i,'')
   .replace(/\[(?:Ended|End|Assistant|User|System)\]:?/gi,'')
   .split(/\n?\s*\[(?:User said|User|Next)\]:?/i)[0]
   .split(/\n?\s*(?:User|Follower|Commenter):/i)[0]
@@ -511,8 +511,9 @@ export function formatCommentReply(text: string, username?: string): string {
  return cleaned;
 }
 export async function generateReply(input:string,channel:'dm'|'comment',history:Thread['messages']=[],accountId?:string,providerOverride?:string,options?:{uncensored?:boolean;systemPrompt?:string;temperature?:number;modelOverride?:string;postContext?:string;mediaType?:string;recipientUsername?:string}){
- const directName=nameOnlyReply(input);if(directName)return directName;
- const account=accountId?(await instagramAccounts()).find(a=>a.id===accountId):undefined;if(accountId&&!account)throw new AppError('Instagram account not found.',404);const replyName=account?.replyName||'Nina Kurain';const s=await settings();let providerToUse=providerOverride;let uncensored=options?.uncensored;
+ const account=accountId?(await instagramAccounts()).find(a=>a.id===accountId):undefined;if(accountId&&!account)throw new AppError('Instagram account not found.',404);const s=await settings();const replyName=account?.replyName||s.profile?.name?.trim()||'Ishvika';
+ const directName=nameOnlyReply(input,replyName);if(directName)return directName;
+ let providerToUse=providerOverride;let uncensored=options?.uncensored;
  const analysis=analyzeIncomingText(input,s.customSpicyWords);
  const is18Plus=analysis.intent==='sexy'||(analysis.intent==='flirty'&&((account?.tone||s.tone)==='erotic'||(account?.tone||s.tone)==='spicy'));
  if(is18Plus){
@@ -676,7 +677,7 @@ export async function generateReply(input:string,channel:'dm'|'comment',history:
     try{
      hordeInitRes=await fetch('https://aihorde.net/api/v2/generate/text/async',{
       method:'POST',
-      headers:{apikey:key,'Client-Agent':'NinaUncensored:1.0:web','Content-Type':'application/json'},
+      headers:{apikey:key,'Client-Agent':'IshvikaAutomation:1.0:web','Content-Type':'application/json'},
       body:JSON.stringify({
        prompt:hordePrompt,
        params:{
@@ -708,7 +709,7 @@ export async function generateReply(input:string,channel:'dm'|'comment',history:
     while(Date.now()-pollStart<6000){
      await new Promise(r=>setTimeout(r,1800));
      try{
-      const pollRes=await fetch(`https://aihorde.net/api/v2/generate/text/status/${taskId}`,{headers:{'Client-Agent':'NinaUncensored:1.0:web'},signal:AbortSignal.timeout(5000)});
+      const pollRes=await fetch(`https://aihorde.net/api/v2/generate/text/status/${taskId}`,{headers:{'Client-Agent':'IshvikaAutomation:1.0:web'},signal:AbortSignal.timeout(5000)});
       if(!pollRes.ok)continue;
       const pollData:any=await pollRes.json();
       if(pollData.done&&pollData.generations?.length){

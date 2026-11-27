@@ -104,7 +104,7 @@ export default function LimitMonitor(){
    <div style={{background:'#faf8fe',border:'1px solid #ebe4f7',borderRadius:'10px',padding:'12px 14px',marginBottom:'16px'}}>
     <b style={{fontSize:'12px',color:'#2c204d',display:'flex',alignItems:'center',gap:'6px'}}><Sparkles size={14} style={{color:'#7354da'}}/> Model Capacity Guidance:</b>
     <p style={{fontSize:'12px',color:'#554e70',margin:'4px 0 0'}}>
-     {cap?.guidance||'All configured keys are monitored. If your active model hits a rate limit or runs out of credits, Nina automatically cascades to the next verified connection.'}
+     {cap?.guidance||'All configured keys are monitored. If your active model hits a rate limit or runs out of credits, Ishvika automatically cascades to the next verified connection.'}
     </p>
    </div>
 

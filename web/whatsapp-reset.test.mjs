@@ -16,7 +16,7 @@ test('WhatsApp reset requires a backup and preserves owner credentials, Instagra
   assert.equal(result.deleted.wa_threads,1);assert.equal(snapshot.tables.wa_threads.length,1);
   for(const table of ['business_users','auth_sessions','wa_threads','wa_orders','wa_customers','wa_jobs','catalog_checkouts','catalog_publications'])assert.equal((await database.prepare('SELECT count(*) AS n FROM '+table).first()).n,0);
   assert.equal((await database.prepare('SELECT count(*) AS n FROM business_tenants').first()).n,1);
-  assert.equal((await server.settings()).businessName,'Nina Kurain');assert.equal((await server.settings()).supportPhone,'919845012345');assert.equal((await server.settings()).enabled,false);
+  assert.equal((await server.settings()).businessName,'Nina Kurain');assert.equal((await server.settings()).supportPhone,'');assert.equal((await server.settings()).supportEmail,'');assert.equal((await server.settings()).enabled,false);
   assert.equal((await database.prepare('SELECT payload FROM workspace_state WHERE key=?').bind('owner_credentials').first()).payload,'fixture-password-hash');
   assert.equal((await database.prepare('SELECT cipher FROM encrypted_secrets WHERE key=?').bind('provider:instagram-main').first()).cipher,'fixture-provider-cipher');
   assert.equal(await database.prepare('SELECT key FROM encrypted_secrets WHERE key=?').bind('wa_access_token').first(),null);

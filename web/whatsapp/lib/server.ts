@@ -227,7 +227,8 @@ async function initializeDatabase() {
       .bind('biz_titan_watches')
       .first<{ id: string }>();
 
-    if (!existingTenant) {
+    const owner=await d.prepare('SELECT payload FROM workspace_state WHERE key=?').bind('owner_credentials').first<{payload:string}>();
+    if (!existingTenant && owner && JSON.parse(owner.payload).hasSignedUp) {
       const now = Date.now();
       await d
         .prepare(
@@ -236,9 +237,9 @@ async function initializeDatabase() {
         )
         .bind(
           'biz_titan_watches',
-          'Nina Kurain',
-          'Nina Kurain',
-          'insta.ninak12@gmail.com',
+          'Ishvika',
+          'Ishvika',
+          '',
           '',
           'Creator & community conversations',
           'Thoughtful conversations, in my own voice.',
@@ -774,7 +775,7 @@ export async function queryAIConfirmationFeedback(
 
     const recentContext = thread.messages
       .slice(-6)
-      .map((m) => `${m.role === 'incoming' ? 'Customer' : 'Nina'}: ${m.text}`)
+      .map((m) => `${m.role === 'incoming' ? 'Customer' : 'Ishvika'}: ${m.text}`)
       .join('\n');
 
     const evalMessages = [

@@ -83,7 +83,7 @@ export async function getOrCreateAutomationFolder(): Promise<{ id: string; name:
 
   // If user provided a specific folder ID directly in .env, use it
   const envFolderId = (typeof process !== 'undefined' ? process.env?.GOOGLE_DRIVE_FOLDER_ID : '') || '';
-  const folderName = (typeof process !== 'undefined' ? process.env?.GOOGLE_DRIVE_FOLDER_NAME : '') || 'Nina_Automation_Snaps';
+  const folderName = (typeof process !== 'undefined' ? process.env?.GOOGLE_DRIVE_FOLDER_NAME : '') || 'Ishvika_Automation_Snaps';
 
   if (envFolderId) {
     return { id: envFolderId.trim(), name: folderName };
@@ -113,7 +113,7 @@ export async function getOrCreateAutomationFolder(): Promise<{ id: string; name:
     body: JSON.stringify({
       name: folderName,
       mimeType: 'application/vnd.google-apps.folder',
-      description: 'Dedicated folder for Nina Automation View-Once Snaps and Photos'
+      description: 'Dedicated folder for Ishvika Automation View-Once Snaps and Photos'
     })
   });
 
@@ -204,7 +204,7 @@ export async function uploadGoogleDriveFile(
     name: safeName,
     mimeType: safeMime,
     parents: [folder.id],
-    description: 'Nina Kurain Exclusive Photoshoot Snap'
+    description: 'Ishvika Exclusive Photoshoot Snap'
   };
 
   const boundary = '-------314159265358979323846';
